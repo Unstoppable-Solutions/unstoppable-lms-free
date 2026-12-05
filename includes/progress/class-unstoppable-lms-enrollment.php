@@ -53,6 +53,7 @@ class Unstoppable_LMS_Enrollment {
 
         if ( $existing ) {
             // Re-enroll.
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom LMS table
             $result = $wpdb->update(
                 $table,
                 $data,
@@ -61,6 +62,7 @@ class Unstoppable_LMS_Enrollment {
                 array( '%d' )
             );
         } else {
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- Custom LMS table
             $result = $wpdb->insert(
                 $table,
                 $data,
@@ -97,6 +99,7 @@ class Unstoppable_LMS_Enrollment {
 
         $table = $wpdb->prefix . 'lms_enrollments';
 
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom LMS table
         $result = $wpdb->update(
             $table,
             array( 'status' => 'suspended' ),
@@ -176,6 +179,7 @@ class Unstoppable_LMS_Enrollment {
 
         $sql .= ' ORDER BY enrolled_at DESC';
 
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- Table name from wpdb prefix is safe, query is prepared
         return $wpdb->get_results( $wpdb->prepare( $sql, $params ), ARRAY_A );
     }
 
@@ -208,6 +212,7 @@ class Unstoppable_LMS_Enrollment {
         $params[] = $limit;
         $params[] = $offset;
 
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- Table name from wpdb prefix is safe, query is prepared
         return $wpdb->get_results( $wpdb->prepare( $sql, $params ), ARRAY_A );
     }
 
@@ -231,6 +236,7 @@ class Unstoppable_LMS_Enrollment {
             $params[] = $status;
         }
 
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- Table name from wpdb prefix is safe, query is prepared
         return (int) $wpdb->get_var( $wpdb->prepare( $sql, $params ) );
     }
 }

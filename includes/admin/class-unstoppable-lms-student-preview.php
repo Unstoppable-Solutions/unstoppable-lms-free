@@ -62,7 +62,8 @@ class Unstoppable_LMS_Student_Preview {
         if ( ! self::can_preview() ) {
             return false;
         }
-        
+
+        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Boolean session flag, sanitization not applicable
         if ( isset( $_SESSION[ self::PREVIEW_KEY ] ) && $_SESSION[ self::PREVIEW_KEY ] ) {
             return true;
         }
@@ -117,14 +118,15 @@ class Unstoppable_LMS_Student_Preview {
         }
 
         // Start preview.
-        if ( isset( $_GET['lms_preview'] ) && $_GET['lms_preview'] === 'start' ) {
-            if ( ! wp_verify_nonce( $_GET['_wpnonce'] ?? '', 'lms_preview_start' ) ) {
+        if ( isset( $_GET['lms_preview'] ) && 'start' === $_GET['lms_preview'] ) {
+            $nonce = isset( $_GET['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) ) : '';
+            if ( ! wp_verify_nonce( $nonce, 'lms_preview_start' ) ) {
                 return;
             }
             self::start_preview();
-            
+
             // Redirect to course.
-            $course_id = intval( $_GET['course_id'] ?? 0 );
+            $course_id = isset( $_GET['course_id'] ) ? intval( $_GET['course_id'] ) : 0;
             if ( $course_id ) {
                 wp_safe_redirect( get_permalink( $course_id ) );
                 exit;
@@ -132,8 +134,9 @@ class Unstoppable_LMS_Student_Preview {
         }
 
         // Stop preview.
-        if ( isset( $_GET['lms_preview'] ) && $_GET['lms_preview'] === 'stop' ) {
-            if ( ! wp_verify_nonce( $_GET['_wpnonce'] ?? '', 'lms_preview_stop' ) ) {
+        if ( isset( $_GET['lms_preview'] ) && 'stop' === $_GET['lms_preview'] ) {
+            $nonce = isset( $_GET['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) ) : '';
+            if ( ! wp_verify_nonce( $nonce, 'lms_preview_stop' ) ) {
                 return;
             }
             self::stop_preview();

@@ -58,6 +58,7 @@ class Unstoppable_LMS_Progress_Tracker {
         global $wpdb;
         $progress_table = $wpdb->prefix . 'lms_progress';
 
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Transaction start
         $wpdb->query( 'START TRANSACTION' );
 
         try {
@@ -72,6 +73,7 @@ class Unstoppable_LMS_Progress_Tracker {
             ) );
 
             // Update or insert progress.
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom LMS table
             $wpdb->replace(
                 $progress_table,
                 array(
@@ -94,6 +96,7 @@ class Unstoppable_LMS_Progress_Tracker {
                 self::complete_course( $user_id, $course_id );
             }
 
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Transaction commit
             $wpdb->query( 'COMMIT' );
 
             // Invalidate cache.
@@ -113,7 +116,9 @@ class Unstoppable_LMS_Progress_Tracker {
             );
 
         } catch ( Exception $e ) {
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Transaction rollback
             $wpdb->query( 'ROLLBACK' );
+            // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Intentional error logging for debugging failed transactions
             error_log( 'Unstoppable LMS Progress Error: ' . $e->getMessage() );
 
             return array(
@@ -364,6 +369,7 @@ class Unstoppable_LMS_Progress_Tracker {
         global $wpdb;
 
         $table = $wpdb->prefix . 'lms_enrollments';
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom LMS table
         $wpdb->update(
             $table,
             array( 'status' => 'completed' ),
@@ -397,6 +403,7 @@ class Unstoppable_LMS_Progress_Tracker {
         global $wpdb;
         $table = $wpdb->prefix . 'lms_progress_events';
 
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- Custom LMS table
         $result = $wpdb->insert(
             $table,
             array(
@@ -466,6 +473,7 @@ class Unstoppable_LMS_Progress_Tracker {
         $events_table   = $wpdb->prefix . 'lms_progress_events';
         $progress_table = $wpdb->prefix . 'lms_progress';
 
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom LMS table
         $wpdb->delete(
             $progress_table,
             array(
@@ -475,6 +483,7 @@ class Unstoppable_LMS_Progress_Tracker {
             array( '%d', '%d' )
         );
 
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Custom LMS table, table name from wpdb prefix
         $events = $wpdb->get_results(
             $wpdb->prepare(
                 "SELECT * FROM {$events_table}
@@ -519,6 +528,7 @@ class Unstoppable_LMS_Progress_Tracker {
         }
 
         foreach ( $state as $item ) {
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- Custom LMS table
             $wpdb->insert(
                 $progress_table,
                 array(

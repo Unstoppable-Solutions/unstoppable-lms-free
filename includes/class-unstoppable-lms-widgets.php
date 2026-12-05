@@ -193,7 +193,7 @@ class Unstoppable_LMS_Widgets {
         $progress_table    = $wpdb->prefix . 'lms_progress';
 
         // Get active enrollments.
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Custom LMS table, table name from wpdb prefix
         $enrollments = $wpdb->get_results(
             $wpdb->prepare(
                 "SELECT course_id FROM {$enrollments_table} WHERE user_id = %d AND status = 'active'",
@@ -233,7 +233,7 @@ class Unstoppable_LMS_Widgets {
             $next_lesson_id = null;
 
             foreach ( $lessons as $lesson ) {
-                // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+                // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Custom LMS table, table name from wpdb prefix
                 $completed = $wpdb->get_var(
                     $wpdb->prepare(
                         "SELECT status FROM {$progress_table} WHERE user_id = %d AND item_id = %d AND course_id = %d AND item_type = 'lesson'",

@@ -134,8 +134,8 @@ class Unstoppable_LMS_Admin {
         <?php if ( $course_id ) : $course = get_post( $course_id ); ?>
         <p>
             <label><strong><?php esc_html_e( 'Course', 'unstoppable-lms' ); ?></strong></label><br>
-            <a href="<?php echo admin_url( 'admin.php?page=unstoppable-lms-course-builder&course_id=' . $course_id ); ?>">
-                <?php echo $course ? esc_html( $course->post_title ) : 'Course #' . $course_id; ?>
+            <a href="<?php echo esc_url( admin_url( 'admin.php?page=unstoppable-lms-course-builder&course_id=' . $course_id ) ); ?>">
+                <?php echo $course ? esc_html( $course->post_title ) : esc_html( 'Course #' . $course_id ); ?>
             </a>
         </p>
         <?php endif; ?>

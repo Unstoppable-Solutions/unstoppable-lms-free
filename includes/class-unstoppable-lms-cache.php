@@ -78,6 +78,7 @@ class Unstoppable_LMS_Cache {
         global $wpdb;
         $table = $wpdb->prefix . 'lms_progress';
 
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Custom LMS table, table name from wpdb prefix
         $progress = $wpdb->get_results(
             $wpdb->prepare(
                 "SELECT item_id, item_type, status, completed_at, time_spent
@@ -120,6 +121,7 @@ class Unstoppable_LMS_Cache {
         global $wpdb;
         $table = $wpdb->prefix . 'lms_enrollments';
 
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Custom LMS table, table name from wpdb prefix
         $enrollment = $wpdb->get_row(
             $wpdb->prepare(
                 "SELECT * FROM {$table}
@@ -197,6 +199,7 @@ class Unstoppable_LMS_Cache {
         // Also invalidate the database cache.
         global $wpdb;
         $table = $wpdb->prefix . 'lms_course_structure';
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Cache invalidation, direct delete intended
         $wpdb->delete( $table, array( 'course_id' => $course_id ) );
     }
 
@@ -338,6 +341,7 @@ class Unstoppable_LMS_Cache {
         $json = wp_json_encode( $structure );
         $hash = md5( $json );
 
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom LMS table, cache storage
         $wpdb->replace(
             $table,
             array(
@@ -423,6 +427,7 @@ class Unstoppable_LMS_Cache {
         // Clear database structure cache.
         global $wpdb;
         $table = $wpdb->prefix . 'lms_course_structure';
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Cache flush, table name from wpdb prefix
         $wpdb->query( "TRUNCATE TABLE {$table}" );
     }
 }
