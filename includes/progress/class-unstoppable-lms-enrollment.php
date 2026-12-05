@@ -132,6 +132,7 @@ class Unstoppable_LMS_Enrollment {
         global $wpdb;
         $table = $wpdb->prefix . 'lms_enrollments';
 
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Custom LMS table, table name from wpdb prefix
         $enrollment = $wpdb->get_row(
             $wpdb->prepare(
                 "SELECT * FROM {$table} WHERE user_id = %d AND course_id = %d",
@@ -179,7 +180,7 @@ class Unstoppable_LMS_Enrollment {
 
         $sql .= ' ORDER BY enrolled_at DESC';
 
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- Table name from wpdb prefix is safe, query is prepared
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Table name from wpdb prefix is safe, query is prepared
         return $wpdb->get_results( $wpdb->prepare( $sql, $params ), ARRAY_A );
     }
 
@@ -212,7 +213,7 @@ class Unstoppable_LMS_Enrollment {
         $params[] = $limit;
         $params[] = $offset;
 
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- Table name from wpdb prefix is safe, query is prepared
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Table name from wpdb prefix is safe, query is prepared
         return $wpdb->get_results( $wpdb->prepare( $sql, $params ), ARRAY_A );
     }
 
@@ -236,7 +237,7 @@ class Unstoppable_LMS_Enrollment {
             $params[] = $status;
         }
 
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- Table name from wpdb prefix is safe, query is prepared
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Table name from wpdb prefix is safe, query is prepared
         return (int) $wpdb->get_var( $wpdb->prepare( $sql, $params ) );
     }
 }

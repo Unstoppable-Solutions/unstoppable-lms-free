@@ -313,8 +313,8 @@ class Unstoppable_LMS_Templates {
                 $output .= ob_get_clean();
                 $output .= '</div>';
             } else {
-                /* translators: %s: login link */
                 $output .= '<p>' . sprintf(
+                    /* translators: %s: login link */
                     esc_html__( 'Please %s to join the discussion.', 'unstoppable-lms' ),
                     '<a href="' . esc_url( wp_login_url( get_permalink() ) ) . '">' . esc_html__( 'log in', 'unstoppable-lms' ) . '</a>'
                 ) . '</p>';

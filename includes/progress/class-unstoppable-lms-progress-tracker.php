@@ -483,7 +483,7 @@ class Unstoppable_LMS_Progress_Tracker {
             array( '%d', '%d' )
         );
 
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Custom LMS table, table name from wpdb prefix
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Custom LMS table, table name from wpdb prefix
         $events = $wpdb->get_results(
             $wpdb->prepare(
                 "SELECT * FROM {$events_table}

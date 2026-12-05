@@ -248,11 +248,11 @@ class Unstoppable_LMS_Admin_Menus {
     }
 
     private static function handle_create_lesson() {
-        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified in caller (process_actions method)
-        // Sanitize inputs
-        $course_id = isset( $_POST['course_id'] ) ? absint( $_POST['course_id'] ) : 0;
-        $section_id = isset( $_POST['section_id'] ) ? sanitize_key( wp_unslash( $_POST['section_id'] ) ) : 'section_1';
-        $title = isset( $_POST['lesson_title'] ) ? sanitize_text_field( wp_unslash( $_POST['lesson_title'] ) ) : '';
+        // Nonce verified in caller (process_actions method).
+        // Sanitize inputs.
+        $course_id = isset( $_POST['course_id'] ) ? absint( $_POST['course_id'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Missing
+        $section_id = isset( $_POST['section_id'] ) ? sanitize_key( wp_unslash( $_POST['section_id'] ) ) : 'section_1'; // phpcs:ignore WordPress.Security.NonceVerification.Missing
+        $title = isset( $_POST['lesson_title'] ) ? sanitize_text_field( wp_unslash( $_POST['lesson_title'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing
         
         // Validate required fields
         if ( ! $course_id ) {
@@ -273,37 +273,37 @@ class Unstoppable_LMS_Admin_Menus {
             return;
         }
         
-        // Create lesson
-        $lesson_content = isset( $_POST['lesson_content'] ) ? wp_kses_post( wp_unslash( $_POST['lesson_content'] ) ) : '';
-        
-        $lesson_id = wp_insert_post( array( 
-            'post_type'    => 'lms_lesson', 
-            'post_title'   => $title, 
-            'post_content' => $lesson_content, 
-            'post_status'  => 'publish', 
-            'post_author'  => get_current_user_id() 
+        // Create lesson.
+        $lesson_content = isset( $_POST['lesson_content'] ) ? wp_kses_post( wp_unslash( $_POST['lesson_content'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing
+
+        $lesson_id = wp_insert_post( array(
+            'post_type'    => 'lms_lesson',
+            'post_title'   => $title,
+            'post_content' => $lesson_content,
+            'post_status'  => 'publish',
+            'post_author'  => get_current_user_id()
         ) );
-        
+
         if ( ! $lesson_id || is_wp_error( $lesson_id ) ) {
             Unstoppable_LMS_Admin_Notices::add_flash_notice( __( 'Failed to create lesson.', 'unstoppable-lms' ), 'error' );
             wp_safe_redirect( admin_url( 'admin.php?page=unstoppable-lms-course-builder&course_id=' . $course_id ) );
             exit;
         }
-        
-        // Save lesson meta
+
+        // Save lesson meta.
         update_post_meta( $lesson_id, '_lms_course_id', $course_id );
-        update_post_meta( $lesson_id, '_lms_discussion_enabled', isset( $_POST['enable_discussion'] ) ? 1 : 0 );
-        
-        $video_url = isset( $_POST['video_url'] ) ? esc_url_raw( wp_unslash( $_POST['video_url'] ) ) : '';
+        update_post_meta( $lesson_id, '_lms_discussion_enabled', isset( $_POST['enable_discussion'] ) ? 1 : 0 ); // phpcs:ignore WordPress.Security.NonceVerification.Missing
+
+        $video_url = isset( $_POST['video_url'] ) ? esc_url_raw( wp_unslash( $_POST['video_url'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing
         update_post_meta( $lesson_id, '_lms_video_url', $video_url );
-        
-        $duration = isset( $_POST['duration'] ) ? absint( $_POST['duration'] ) : 0;
+
+        $duration = isset( $_POST['duration'] ) ? absint( $_POST['duration'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Missing
         update_post_meta( $lesson_id, '_lms_duration', $duration );
-        
-        // Handle file attachments - validate each attachment exists and is valid
+
+        // Handle file attachments - validate each attachment exists and is valid.
         $attachments = array();
-        if ( ! empty( $_POST['attachment_ids'] ) ) {
-            $raw_ids = sanitize_text_field( wp_unslash( $_POST['attachment_ids'] ) );
+        if ( ! empty( $_POST['attachment_ids'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
+            $raw_ids = sanitize_text_field( wp_unslash( $_POST['attachment_ids'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing
             $attachment_ids = array_map( 'absint', explode( ',', $raw_ids ) );
             
             foreach ( $attachment_ids as $att_id ) {
@@ -317,10 +317,10 @@ class Unstoppable_LMS_Admin_Menus {
         }
         update_post_meta( $lesson_id, '_lms_attachments', $attachments );
         
-        // Handle embed IDs (which files should be embedded vs download only)
+        // Handle embed IDs (which files should be embedded vs download only).
         $embed_ids = array();
-        if ( ! empty( $_POST['embed_ids'] ) ) {
-            $raw_embed = sanitize_text_field( wp_unslash( $_POST['embed_ids'] ) );
+        if ( ! empty( $_POST['embed_ids'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
+            $raw_embed = sanitize_text_field( wp_unslash( $_POST['embed_ids'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing
             $embed_ids = array_map( 'absint', explode( ',', $raw_embed ) );
             // Only keep embed_ids that are in attachments
             $embed_ids = array_intersect( $embed_ids, $attachments );
@@ -369,12 +369,10 @@ class Unstoppable_LMS_Admin_Menus {
     }
 
     private static function handle_create_quiz() {
-        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified in caller (process_actions method)
-        $course_id = absint( $_POST['course_id'] ?? 0 );
-        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitize_text_field handles sanitization
-        $section_id = sanitize_text_field( wp_unslash( $_POST['section_id'] ?? 'section_1' ) );
-        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitize_text_field handles sanitization
-        $title = sanitize_text_field( wp_unslash( $_POST['quiz_title'] ?? '' ) );
+        // Nonce verified in caller (process_actions method).
+        $course_id = absint( $_POST['course_id'] ?? 0 ); // phpcs:ignore WordPress.Security.NonceVerification.Missing
+        $section_id = sanitize_text_field( wp_unslash( $_POST['section_id'] ?? 'section_1' ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+        $title = sanitize_text_field( wp_unslash( $_POST['quiz_title'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
         if ( ! $course_id || ! $title ) {
             return;
         }
@@ -386,7 +384,7 @@ class Unstoppable_LMS_Admin_Menus {
         ) );
         if ( $quiz_id && ! is_wp_error( $quiz_id ) ) {
             update_post_meta( $quiz_id, '_lms_course_id', $course_id );
-            update_post_meta( $quiz_id, '_lms_passing_score', absint( $_POST['passing_score'] ?? 80 ) );
+            update_post_meta( $quiz_id, '_lms_passing_score', absint( $_POST['passing_score'] ?? 80 ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing
             $sections = get_post_meta( $course_id, '_lms_sections', true ) ?: array();
             foreach ( $sections as &$sec ) {
                 if ( $sec['id'] === $section_id ) {
@@ -404,10 +402,9 @@ class Unstoppable_LMS_Admin_Menus {
     }
 
     private static function handle_add_section() {
-        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified in caller (process_actions method)
-        $course_id = absint( $_POST['course_id'] ?? 0 );
-        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitize_text_field handles sanitization
-        $title = sanitize_text_field( wp_unslash( $_POST['section_title'] ?? '' ) );
+        // Nonce verified in caller (process_actions method).
+        $course_id = absint( $_POST['course_id'] ?? 0 ); // phpcs:ignore WordPress.Security.NonceVerification.Missing
+        $title = sanitize_text_field( wp_unslash( $_POST['section_title'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
         if ( ! $course_id || ! $title ) {
             return;
         }
@@ -437,9 +434,9 @@ class Unstoppable_LMS_Admin_Menus {
         $tbl = $wpdb->prefix . 'lms_enrollments';
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom table check
         $has_tbl = $wpdb->get_var( $wpdb->prepare( "SHOW TABLES LIKE %s", $tbl ) ) === $tbl;
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Custom LMS table, table name from wpdb prefix
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Custom LMS table, table name from wpdb prefix
         $enrolled = $has_tbl ? (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$tbl} WHERE status='active'" ) : 0;
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Custom LMS table, table name from wpdb prefix
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Custom LMS table, table name from wpdb prefix
         $done = $has_tbl ? (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$tbl} WHERE status='completed'" ) : 0;
         $recent = get_posts( array( 'post_type' => 'lms_course', 'posts_per_page' => 5, 'post_status' => array( 'publish', 'draft' ), 'orderby' => 'modified', 'order' => 'DESC' ) );
         $ld = defined( 'LEARNDASH_VERSION' );
@@ -574,7 +571,7 @@ class Unstoppable_LMS_Admin_Menus {
             echo '<div class="wrap"><h1>' . esc_html__( 'Course not found', 'unstoppable-lms' ) . '</h1></div>';
             return;
         }
-        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitize_text_field handles sanitization
+        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.NonceVerification.Recommended -- sanitize_text_field handles sanitization, read-only tab selection
         $tab = sanitize_text_field( wp_unslash( $_GET['tab'] ?? 'content' ) );
         $secs = get_post_meta( $cid, '_lms_sections', true );
         if ( ! is_array( $secs ) ) {
@@ -681,7 +678,7 @@ class Unstoppable_LMS_Admin_Menus {
         $tbl = $wpdb->prefix.'lms_enrollments';
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom table check
         $has = $wpdb->get_var($wpdb->prepare("SHOW TABLES LIKE %s",$tbl))===$tbl;
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Custom LMS table, table name from wpdb prefix
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Custom LMS table, table name from wpdb prefix
         $students = $has ? $wpdb->get_results($wpdb->prepare("SELECT e.*,u.display_name,u.user_email FROM {$tbl} e JOIN {$wpdb->users} u ON e.user_id=u.ID WHERE e.course_id=%d ORDER BY e.enrolled_at DESC",$cid)) : array();
         $users = get_users(array('orderby'=>'display_name'));
         ?>
@@ -891,7 +888,7 @@ class Unstoppable_LMS_Admin_Menus {
             <?php if ( ! $has ) : ?>
                 <p><?php esc_html_e( 'Database not ready. Deactivate and reactivate the plugin.', 'unstoppable-lms' ); ?></p>
             <?php else :
-                // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Custom LMS table, table names from wpdb prefix
+                // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Custom LMS table, table names from wpdb prefix
                 $rows = $wpdb->get_results( "SELECT e.*, u.display_name, u.user_email, p.post_title FROM {$tbl} e JOIN {$wpdb->users} u ON e.user_id = u.ID JOIN {$wpdb->posts} p ON e.course_id = p.ID ORDER BY e.enrolled_at DESC LIMIT 100" );
                 if ( empty( $rows ) ) : ?>
                     <p style="color:#646970;font-style:italic"><?php esc_html_e( 'No students enrolled yet.', 'unstoppable-lms' ); ?></p>
@@ -937,10 +934,10 @@ class Unstoppable_LMS_Admin_Menus {
      * Render the Gradebook page.
      */
     public static function render_gradebook() {
-        $course_id = isset( $_GET['course_id'] ) ? absint( $_GET['course_id'] ) : 0;
+        $course_id = isset( $_GET['course_id'] ) ? absint( $_GET['course_id'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 
-        // Handle CSV export
-        if ( isset( $_GET['export'] ) && 'csv' === $_GET['export'] && $course_id ) {
+        // Handle CSV export.
+        if ( isset( $_GET['export'] ) && 'csv' === $_GET['export'] && $course_id ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
             if ( ! current_user_can( 'view_lms_reports' ) ) {
                 wp_die( esc_html__( 'Permission denied.', 'unstoppable-lms' ) );
             }
@@ -967,7 +964,7 @@ class Unstoppable_LMS_Admin_Menus {
     }
 
     public static function render_reports() {
-        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitize_key handles sanitization
+        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.NonceVerification.Recommended -- sanitize_key handles sanitization, read-only tab selection
         $current_tab = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : 'overview';
 
         self::styles();
@@ -1265,11 +1262,11 @@ class Unstoppable_LMS_Admin_Menus {
         $total_lessons = wp_count_posts( 'lms_lesson' )->publish;
         $total_quizzes = wp_count_posts( 'lms_quiz' )->publish;
 
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Custom LMS table, table name from wpdb prefix
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Custom LMS table, table name from wpdb prefix
         $total_enrollments = $wpdb->get_var( "SELECT COUNT(*) FROM {$enrollments_table} WHERE status = 'active'" );
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Custom LMS table, table name from wpdb prefix
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Custom LMS table, table name from wpdb prefix
         $total_completions = $wpdb->get_var( "SELECT COUNT(*) FROM {$progress_table} WHERE status = 'completed'" );
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Custom LMS table, table name from wpdb prefix
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Custom LMS table, table name from wpdb prefix
         $avg_grade = $wpdb->get_var( "SELECT AVG(grade) FROM {$grades_table}" );
 
         ?>
@@ -1318,7 +1315,7 @@ class Unstoppable_LMS_Admin_Menus {
         <div class="lms-card">
             <h2><?php esc_html_e( 'Recent Activity', 'unstoppable-lms' ); ?></h2>
             <?php
-            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Custom LMS table, table names from wpdb prefix
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Custom LMS table, table names from wpdb prefix
             $recent_progress = $wpdb->get_results(
                 "SELECT p.*, u.display_name,
                         COALESCE(post.post_title, 'Unknown') as item_title
@@ -1370,8 +1367,8 @@ class Unstoppable_LMS_Admin_Menus {
         global $wpdb;
         $enrollments_table = $wpdb->prefix . 'lms_enrollments';
 
-        // Get all enrolled students with course counts
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Custom LMS table, table names from wpdb prefix
+        // Get all enrolled students with course counts.
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Custom LMS table, table names from wpdb prefix
         $students = $wpdb->get_results(
             "SELECT e.user_id, u.display_name, u.user_email,
                     COUNT(DISTINCT e.course_id) as course_count,

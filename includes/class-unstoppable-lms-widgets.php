@@ -87,12 +87,12 @@ class Unstoppable_LMS_Widgets {
         $total_lessons = wp_count_posts( 'lms_lesson' )->publish;
 
         $enrollments_table = $wpdb->prefix . 'lms_enrollments';
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name from wpdb prefix
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Table name from wpdb prefix
         $total_enrollments = $wpdb->get_var( "SELECT COUNT(*) FROM {$enrollments_table} WHERE status = 'active'" );
         $total_enrollments = $total_enrollments ? intval( $total_enrollments ) : 0;
 
         $progress_table = $wpdb->prefix . 'lms_progress';
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name from wpdb prefix
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Table name from wpdb prefix
         $completions = $wpdb->get_var(
             "SELECT COUNT(DISTINCT user_id, course_id) FROM {$progress_table} WHERE status = 'completed'"
         );
@@ -193,7 +193,7 @@ class Unstoppable_LMS_Widgets {
         $progress_table    = $wpdb->prefix . 'lms_progress';
 
         // Get active enrollments.
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Custom LMS table, table name from wpdb prefix
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Custom LMS table, table name from wpdb prefix
         $enrollments = $wpdb->get_results(
             $wpdb->prepare(
                 "SELECT course_id FROM {$enrollments_table} WHERE user_id = %d AND status = 'active'",
@@ -233,7 +233,7 @@ class Unstoppable_LMS_Widgets {
             $next_lesson_id = null;
 
             foreach ( $lessons as $lesson ) {
-                // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Custom LMS table, table name from wpdb prefix
+                // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Custom LMS table, table name from wpdb prefix
                 $completed = $wpdb->get_var(
                     $wpdb->prepare(
                         "SELECT status FROM {$progress_table} WHERE user_id = %d AND item_id = %d AND course_id = %d AND item_type = 'lesson'",
