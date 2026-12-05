@@ -3,7 +3,7 @@ Contributors: paramedic192
 Tags: lms, learning management system, courses, elearning, education
 Requires at least: 6.1
 Tested up to: 7.1
-Stable tag: 1.7.1
+Stable tag: 1.7.2
 Requires PHP: 7.4
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -23,10 +23,8 @@ A clean, reliable Learning Management System for WordPress. Create courses, trac
 
 = Free Features =
 
-The free version is designed for single-course sites, pilots, and testing your workflow before scaling.
-
-* ✅ Single course focus — build one complete, polished course
-* ✅ 5-lesson structure — perfect for mini-courses or pilots
+* ✅ Unlimited Courses
+* ✅ Unlimited Lessons
 * ✅ Unlimited Students
 * ✅ Progress Tracking
 * ✅ Mobile Responsive Design
@@ -45,7 +43,6 @@ Upgrade to [Unstoppable LMS Pro](https://unstoppablesolutions.app/PluginDetail?s
 * 🔄 **LearnDash Migration** — One-click migration of courses, students, and progress
 * 📈 **Advanced Reports** — Detailed analytics and progress reports
 * ⚡ **Priority Support** — Email support within 24 hours
-* ♾️ **Unlimited Everything** — No limits on courses, lessons, or students
 
 = Who Is This For? =
 
@@ -66,7 +63,7 @@ Upgrade to [Unstoppable LMS Pro](https://unstoppablesolutions.app/PluginDetail?s
 
 = Is this really free? =
 
-Yes! The free version is designed for single-course sites, pilots, and testing your workflow. It includes one course with up to 5 lessons — perfect for mini-courses or getting started. Pro removes all limits and adds advanced features like gradebook, discussions, and cohorts.
+Yes! The free version includes unlimited courses, lessons, and students. Pro adds advanced features like gradebook, discussions, and cohorts that educators and businesses need.
 
 = Can I upgrade to Pro later? =
 
@@ -106,6 +103,10 @@ Yes. All data stays on your server. We don't send student data anywhere. The onl
 6. Pro Classes - Reuse courses for multiple terms
 
 == Changelog ==
+
+= 1.7.2 =
+* Removed: Course and lesson limits — free version now supports unlimited courses and lessons
+* Improved: Cleaner codebase with limits class removed
 
 = 1.7.1 =
 * Improved: Full WordPress Plugin Check compliance for WordPress.org submission
@@ -165,6 +166,9 @@ Yes. All data stays on your server. We don't send student data anywhere. The onl
 * Initial release
 
 == Upgrade Notice ==
+
+= 1.7.2 =
+Free version now supports unlimited courses and lessons! Pro adds gradebook, discussions, cohorts, and other advanced features.
 
 = 1.7.1 =
 Full WordPress Plugin Check compliance - recommended update for all users. Improves code quality and security best practices.

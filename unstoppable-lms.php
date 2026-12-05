@@ -3,7 +3,7 @@
  * Plugin Name: Unstoppable LMS
  * Plugin URI: https://unstoppablesolutions.app/plugins/unstoppable-lms/
  * Description: A clean, reliable Learning Management System for WordPress. Create courses, track progress, and manage students — without the bloat. Upgrade to Pro for gradebook, discussions, cohorts, and more.
- * Version: 1.7.1
+ * Version: 1.7.2
  * Author: Unstoppable Solutions
  * Author URI: https://unstoppablesolutions.app
  * Text Domain: unstoppable-lms
@@ -22,7 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 // Plugin version - update this with each release.
-define( 'UNSTOPPABLE_LMS_VERSION', '1.7.1' );
+define( 'UNSTOPPABLE_LMS_VERSION', '1.7.2' );
 
 // Plugin slug.
 define( 'UNSTOPPABLE_LMS_SLUG', 'unstoppable-lms' );
@@ -113,7 +113,6 @@ final class Unstoppable_LMS {
         require_once UNSTOPPABLE_LMS_PLUGIN_DIR . 'includes/class-unstoppable-lms-post-types.php';
         require_once UNSTOPPABLE_LMS_PLUGIN_DIR . 'includes/class-unstoppable-lms-cache.php';
         require_once UNSTOPPABLE_LMS_PLUGIN_DIR . 'includes/class-unstoppable-lms-settings.php';
-        require_once UNSTOPPABLE_LMS_PLUGIN_DIR . 'includes/class-unstoppable-lms-limits.php';
 
         // Course functionality.
         require_once UNSTOPPABLE_LMS_PLUGIN_DIR . 'includes/course/class-unstoppable-lms-course.php';
@@ -208,7 +207,6 @@ final class Unstoppable_LMS {
 
         // Initialize components.
         Unstoppable_LMS_Settings::init();
-        Unstoppable_LMS_Limits::init();
 
         // Only init frontend templates on actual frontend requests, not AJAX or admin.
         if ( ! is_admin() && ! wp_doing_ajax() ) {
