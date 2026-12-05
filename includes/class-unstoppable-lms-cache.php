@@ -78,7 +78,7 @@ class Unstoppable_LMS_Cache {
         global $wpdb;
         $table = $wpdb->prefix . 'lms_progress';
 
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Custom LMS table, table name from wpdb prefix
+        // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Custom LMS table, table name from wpdb prefix
         $progress = $wpdb->get_results(
             $wpdb->prepare(
                 "SELECT item_id, item_type, status, completed_at, time_spent
@@ -89,6 +89,7 @@ class Unstoppable_LMS_Cache {
             ),
             ARRAY_A
         );
+        // phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
 
         // Index by item for quick lookups.
         $indexed = array();
@@ -121,7 +122,7 @@ class Unstoppable_LMS_Cache {
         global $wpdb;
         $table = $wpdb->prefix . 'lms_enrollments';
 
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Custom LMS table, table name from wpdb prefix
+        // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Custom LMS table, table name from wpdb prefix
         $enrollment = $wpdb->get_row(
             $wpdb->prepare(
                 "SELECT * FROM {$table}
@@ -131,6 +132,7 @@ class Unstoppable_LMS_Cache {
             ),
             ARRAY_A
         );
+        // phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
 
         // Cache even null results to avoid repeated DB queries.
         wp_cache_set( $key, $enrollment ?: array(), self::GROUP, 10 * MINUTE_IN_SECONDS );

@@ -1315,7 +1315,7 @@ class Unstoppable_LMS_Admin_Menus {
         <div class="lms-card">
             <h2><?php esc_html_e( 'Recent Activity', 'unstoppable-lms' ); ?></h2>
             <?php
-            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Custom LMS table, table names from wpdb prefix
+            // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Custom LMS table, table names from wpdb prefix
             $recent_progress = $wpdb->get_results(
                 "SELECT p.*, u.display_name,
                         COALESCE(post.post_title, 'Unknown') as item_title
@@ -1326,6 +1326,7 @@ class Unstoppable_LMS_Admin_Menus {
                  ORDER BY p.completed_at DESC
                  LIMIT 10"
             );
+            // phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
 
             if ( $recent_progress ) : ?>
                 <table class="widefat">
@@ -1368,7 +1369,7 @@ class Unstoppable_LMS_Admin_Menus {
         $enrollments_table = $wpdb->prefix . 'lms_enrollments';
 
         // Get all enrolled students with course counts.
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Custom LMS table, table names from wpdb prefix
+        // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Custom LMS table, table names from wpdb prefix
         $students = $wpdb->get_results(
             "SELECT e.user_id, u.display_name, u.user_email,
                     COUNT(DISTINCT e.course_id) as course_count,
@@ -1379,6 +1380,7 @@ class Unstoppable_LMS_Admin_Menus {
              GROUP BY e.user_id
              ORDER BY u.display_name"
         );
+        // phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
 
         ?>
         <div class="lms-card" style="margin-top:20px;">
