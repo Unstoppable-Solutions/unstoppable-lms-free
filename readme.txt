@@ -3,7 +3,7 @@ Contributors: paramedic192
 Tags: lms, learning management system, courses, elearning, education
 Requires at least: 6.1
 Tested up to: 7.1
-Stable tag: 1.7.2
+Stable tag: 1.7.3
 Requires PHP: 7.4
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -104,8 +104,10 @@ Yes. All data stays on your server. We don't send student data anywhere. The onl
 
 == Changelog ==
 
-= 1.7.2 =
-* Removed: Course and lesson limits — free version now supports unlimited courses and lessons
+= 1.7.3 =
+* New: Unlimited courses — create as many courses as you need
+* New: Unlimited lessons — no restrictions on lessons per course
+* Improved: Full WordPress.org guidelines compliance
 * Improved: Cleaner codebase with limits class removed
 
 = 1.7.1 =
@@ -167,8 +169,8 @@ Yes. All data stays on your server. We don't send student data anywhere. The onl
 
 == Upgrade Notice ==
 
-= 1.7.2 =
-Free version now supports unlimited courses and lessons! Pro adds gradebook, discussions, cohorts, and other advanced features.
+= 1.7.3 =
+Unlimited courses and lessons! No restrictions — create as much content as you need. Pro adds gradebook, discussions, cohorts, and other advanced features.
 
 = 1.7.1 =
 Full WordPress Plugin Check compliance - recommended update for all users. Improves code quality and security best practices.

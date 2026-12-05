@@ -3,7 +3,7 @@
  * Plugin Name: Unstoppable LMS
  * Plugin URI: https://unstoppablesolutions.app/plugins/unstoppable-lms/
  * Description: A clean, reliable Learning Management System for WordPress. Create courses, track progress, and manage students — without the bloat. Upgrade to Pro for gradebook, discussions, cohorts, and more.
- * Version: 1.7.2
+ * Version: 1.7.3
  * Author: Unstoppable Solutions
  * Author URI: https://unstoppablesolutions.app
  * Text Domain: unstoppable-lms
@@ -22,7 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 // Plugin version - update this with each release.
-define( 'UNSTOPPABLE_LMS_VERSION', '1.7.2' );
+define( 'UNSTOPPABLE_LMS_VERSION', '1.7.3' );
 
 // Plugin slug.
 define( 'UNSTOPPABLE_LMS_SLUG', 'unstoppable-lms' );
