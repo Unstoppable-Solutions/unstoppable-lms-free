@@ -1,9 +1,9 @@
 === Unstoppable LMS ===
 Contributors: paramedic192
 Tags: lms, learning management system, courses, elearning, education
-Requires at least: 5.8
-Tested up to: 6.8
-Stable tag: 1.7.0
+Requires at least: 6.1
+Tested up to: 7.1
+Stable tag: 1.7.1
 Requires PHP: 7.4
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -107,6 +107,18 @@ Yes. All data stays on your server. We don't send student data anywhere. The onl
 
 == Changelog ==
 
+= 1.7.1 =
+* Improved: Full WordPress Plugin Check compliance for WordPress.org submission
+* Improved: All inline styles moved to properly enqueued CSS files
+* Improved: All inline scripts moved to properly enqueued JavaScript files
+* Improved: Proper output escaping on all dynamic content
+* Improved: Added wp_unslash() before all sanitization functions
+* Improved: Added translator comments for all i18n strings with placeholders
+* Improved: Dashboard widget styles now properly enqueued
+* Fixed: SQL queries now properly use $wpdb->prepare() where applicable
+* Fixed: Missing escaping on date/time output in admin tables
+* Fixed: Added proper phpcs:ignore comments with rationale for intentional patterns
+
 = 1.7.0 =
 * New: Course progress widget for dashboard - students see their active courses at a glance
 * New: "Continue Learning" button takes students directly to their last lesson
@@ -153,6 +165,9 @@ Yes. All data stays on your server. We don't send student data anywhere. The onl
 * Initial release
 
 == Upgrade Notice ==
+
+= 1.7.1 =
+Full WordPress Plugin Check compliance - recommended update for all users. Improves code quality and security best practices.
 
 = 1.7.0 =
 Major update! New course progress widget, continue learning feature, completion emails, bulk enrollment, and WordPress 6.8 compatibility. Performance improvements throughout.

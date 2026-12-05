@@ -267,7 +267,8 @@ class Unstoppable_LMS_Admin_Notices {
         }
 
         // Sanitize and validate notice type.
-        $notice = isset( $_POST['notice'] ) ? sanitize_key( $_POST['notice'] ) : '';
+        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitize_key handles sanitization
+        $notice = isset( $_POST['notice'] ) ? sanitize_key( wp_unslash( $_POST['notice'] ) ) : '';
 
         $allowed_notices = array( 'welcome', 'setup', 'license', 'announcement' );
         if ( empty( $notice ) || ! in_array( $notice, $allowed_notices, true ) ) {
@@ -284,7 +285,8 @@ class Unstoppable_LMS_Admin_Notices {
 
         // For announcements, save the specific announcement ID.
         if ( 'announcement' === $notice ) {
-            $announcement_id = isset( $_POST['announcement_id'] ) ? sanitize_key( $_POST['announcement_id'] ) : '';
+            // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitize_key handles sanitization
+            $announcement_id = isset( $_POST['announcement_id'] ) ? sanitize_key( wp_unslash( $_POST['announcement_id'] ) ) : '';
             if ( $announcement_id ) {
                 update_option( $this->prefix . '_announcement_dismissed_id', $announcement_id );
             }

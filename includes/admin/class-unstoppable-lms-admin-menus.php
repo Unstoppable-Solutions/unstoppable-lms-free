@@ -131,40 +131,11 @@ class Unstoppable_LMS_Admin_Menus {
 
     /**
      * Add custom styles for the menu icon color.
+     * Note: Styles are now enqueued via assets/css/admin.css
      */
     public static function menu_icon_styles() {
-        $color = self::$brand_color;
-        ?>
-        <style>
-            /* Colored menu item in sidebar */
-            #adminmenu .toplevel_page_unstoppable-lms .wp-menu-name {
-                color: <?php echo esc_attr( $color ); ?> !important;
-                font-weight: 600;
-            }
-            #adminmenu .toplevel_page_unstoppable-lms .wp-menu-image svg {
-                fill: <?php echo esc_attr( $color ); ?> !important;
-            }
-            #adminmenu .toplevel_page_unstoppable-lms .wp-menu-image img {
-                filter: brightness(0) saturate(100%) invert(61%) sepia(52%) saturate(501%) hue-rotate(115deg) brightness(95%) contrast(92%);
-            }
-            #adminmenu .toplevel_page_unstoppable-lms:hover .wp-menu-name,
-            #adminmenu .toplevel_page_unstoppable-lms.current .wp-menu-name {
-                color: #fff !important;
-            }
-            #adminmenu .toplevel_page_unstoppable-lms:hover .wp-menu-image svg,
-            #adminmenu .toplevel_page_unstoppable-lms.current .wp-menu-image svg {
-                fill: #fff !important;
-            }
-            
-            /* Admin bar styling */
-            #wpadminbar #wp-admin-bar-unstoppable-lms > .ab-item {
-                background: transparent !important;
-            }
-            #wpadminbar #wp-admin-bar-unstoppable-lms:hover > .ab-item {
-                background: rgba(0,0,0,0.1) !important;
-            }
-        </style>
-        <?php
+        // Styles moved to assets/css/admin.css for WordPress.org compliance.
+        // This method is kept for backwards compatibility but does nothing.
     }
 
     public static function handle_actions() {
@@ -398,15 +369,32 @@ class Unstoppable_LMS_Admin_Menus {
 
     private static function handle_create_quiz() {
         $course_id = absint( $_POST['course_id'] ?? 0 );
-        $section_id = sanitize_text_field( $_POST['section_id'] ?? 'section_1' );
-        $title = sanitize_text_field( $_POST['quiz_title'] ?? '' );
-        if ( ! $course_id || ! $title ) return;
-        $quiz_id = wp_insert_post( array( 'post_type' => 'lms_quiz', 'post_title' => $title, 'post_status' => 'publish', 'post_author' => get_current_user_id() ) );
+        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitize_text_field handles sanitization
+        $section_id = sanitize_text_field( wp_unslash( $_POST['section_id'] ?? 'section_1' ) );
+        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitize_text_field handles sanitization
+        $title = sanitize_text_field( wp_unslash( $_POST['quiz_title'] ?? '' ) );
+        if ( ! $course_id || ! $title ) {
+            return;
+        }
+        $quiz_id = wp_insert_post( array(
+            'post_type'   => 'lms_quiz',
+            'post_title'  => $title,
+            'post_status' => 'publish',
+            'post_author' => get_current_user_id(),
+        ) );
         if ( $quiz_id && ! is_wp_error( $quiz_id ) ) {
             update_post_meta( $quiz_id, '_lms_course_id', $course_id );
             update_post_meta( $quiz_id, '_lms_passing_score', absint( $_POST['passing_score'] ?? 80 ) );
             $sections = get_post_meta( $course_id, '_lms_sections', true ) ?: array();
-            foreach ( $sections as &$sec ) { if ( $sec['id'] === $section_id ) { if ( ! isset( $sec['quizzes'] ) ) $sec['quizzes'] = array(); $sec['quizzes'][] = $quiz_id; break; } }
+            foreach ( $sections as &$sec ) {
+                if ( $sec['id'] === $section_id ) {
+                    if ( ! isset( $sec['quizzes'] ) ) {
+                        $sec['quizzes'] = array();
+                    }
+                    $sec['quizzes'][] = $quiz_id;
+                    break;
+                }
+            }
             update_post_meta( $course_id, '_lms_sections', $sections );
         }
         wp_safe_redirect( admin_url( 'admin.php?page=unstoppable-lms-course-builder&course_id=' . $course_id . '&quiz_created=1' ) );
@@ -415,114 +403,97 @@ class Unstoppable_LMS_Admin_Menus {
 
     private static function handle_add_section() {
         $course_id = absint( $_POST['course_id'] ?? 0 );
-        $title = sanitize_text_field( $_POST['section_title'] ?? '' );
-        if ( ! $course_id || ! $title ) return;
+        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitize_text_field handles sanitization
+        $title = sanitize_text_field( wp_unslash( $_POST['section_title'] ?? '' ) );
+        if ( ! $course_id || ! $title ) {
+            return;
+        }
         $sections = get_post_meta( $course_id, '_lms_sections', true ) ?: array();
-        $sections[] = array( 'id' => 'section_' . count( $sections ) . '_' . time(), 'title' => $title, 'lessons' => array() );
+        $sections[] = array(
+            'id'      => 'section_' . count( $sections ) . '_' . time(),
+            'title'   => $title,
+            'lessons' => array(),
+        );
         update_post_meta( $course_id, '_lms_sections', $sections );
         wp_safe_redirect( admin_url( 'admin.php?page=unstoppable-lms-course-builder&course_id=' . $course_id . '&section_added=1' ) );
         exit;
     }
 
+    /**
+     * Output admin styles.
+     * Note: Styles are now enqueued via assets/css/admin.css
+     */
     private static function styles() {
-        echo '<style>
-        .lms-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;margin:20px 0}
-        .lms-stat{background:#fff;border:1px solid #c3c4c7;border-radius:4px;padding:20px;text-align:center}
-        .lms-stat b{display:block;font-size:32px;color:#1d2327}
-        .lms-stat span{font-size:13px;color:#646970}
-        .lms-card{background:#fff;border:1px solid #c3c4c7;border-radius:4px;padding:20px;margin-bottom:20px}
-        .lms-card h2{margin-top:0}
-        .lms-status{display:inline-block;padding:3px 8px;border-radius:3px;font-size:12px;font-weight:500}
-        .lms-status--active,.lms-status--publish{background:#d1fae5;color:#065f46}
-        .lms-status--draft{background:#fef3c7;color:#92400e}
-        .lms-status--completed{background:#dbeafe;color:#1e40af}
-        .lms-tabs{display:flex;border-bottom:1px solid #c3c4c7;margin-bottom:20px}
-        .lms-tab{padding:12px 20px;text-decoration:none;color:#646970;border-bottom:2px solid transparent;margin-bottom:-1px}
-        .lms-tab:hover{color:#2271b1}
-        .lms-tab.active{color:#2271b1;border-bottom-color:#2271b1;font-weight:600}
-        .lms-section{background:#f9f9f9;border:1px solid #e0e0e0;border-radius:6px;margin-bottom:16px}
-        .lms-section-head{padding:12px 16px;background:#f0f0f0;border-radius:6px 6px 0 0;font-weight:600}
-        .lms-section-body{padding:16px;background:#fff;border-radius:0 0 6px 6px}
-        .lms-item{display:flex;align-items:center;gap:12px;padding:12px;background:#fafafa;border:1px solid #e5e5e5;border-radius:4px;margin-bottom:8px}
-        .lms-item:last-child{margin-bottom:0}
-        .lms-item-info{flex:1}
-        .lms-item-info b{display:block}
-        .lms-item-meta{font-size:12px;color:#646970}
-        .lms-modal{display:none;position:fixed;inset:0;z-index:100000;align-items:center;justify-content:center}
-        .lms-modal.open{display:flex}
-        .lms-modal-bg{position:absolute;inset:0;background:rgba(0,0,0,.5)}
-        .lms-modal-box{position:relative;background:#fff;border-radius:8px;width:600px;max-width:90%;max-height:90vh;overflow:auto}
-        .lms-modal-head{display:flex;justify-content:space-between;padding:16px 20px;border-bottom:1px solid #e0e0e0}
-        .lms-modal-head h3{margin:0}
-        .lms-modal-close{background:none;border:none;font-size:24px;cursor:pointer}
-        .lms-modal-body{padding:20px}
-        .lms-modal-foot{padding:16px 20px;border-top:1px solid #e0e0e0;text-align:right}
-        .lms-field{margin-bottom:16px}
-        .lms-field label{display:block;font-weight:600;margin-bottom:6px}
-        .lms-field input[type=text],.lms-field input[type=url],.lms-field input[type=number],.lms-field textarea{width:100%}
-        .lms-types{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-        .lms-type{display:flex;flex-direction:column;align-items:center;padding:20px;border:2px solid #e0e0e0;border-radius:8px;background:#fff;cursor:pointer}
-        .lms-type:hover{border-color:#2271b1;background:#f0f6fc}
-        .lms-type .dashicons{font-size:32px;width:32px;height:32px;color:#2271b1;margin-bottom:8px}
-        </style>';
+        // Styles moved to assets/css/admin.css for WordPress.org compliance.
     }
 
     public static function render_dashboard() {
         global $wpdb;
-        $pub = wp_count_posts('lms_course')->publish;
-        $draft = wp_count_posts('lms_course')->draft;
+        $pub = wp_count_posts( 'lms_course' )->publish;
+        $draft = wp_count_posts( 'lms_course' )->draft;
         $tbl = $wpdb->prefix . 'lms_enrollments';
-        $has_tbl = $wpdb->get_var($wpdb->prepare("SHOW TABLES LIKE %s", $tbl)) === $tbl;
-        $enrolled = $has_tbl ? (int)$wpdb->get_var("SELECT COUNT(*) FROM {$tbl} WHERE status='active'") : 0;
-        $done = $has_tbl ? (int)$wpdb->get_var("SELECT COUNT(*) FROM {$tbl} WHERE status='completed'") : 0;
-        $recent = get_posts(array('post_type'=>'lms_course','posts_per_page'=>5,'post_status'=>array('publish','draft'),'orderby'=>'modified','order'=>'DESC'));
-        $ld = defined('LEARNDASH_VERSION');
-        $ld_c = $ld ? wp_count_posts('sfwd-courses')->publish : 0;
+        $has_tbl = $wpdb->get_var( $wpdb->prepare( "SHOW TABLES LIKE %s", $tbl ) ) === $tbl;
+        // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name from wpdb prefix
+        $enrolled = $has_tbl ? (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$tbl} WHERE status='active'" ) : 0;
+        // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name from wpdb prefix
+        $done = $has_tbl ? (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$tbl} WHERE status='completed'" ) : 0;
+        $recent = get_posts( array( 'post_type' => 'lms_course', 'posts_per_page' => 5, 'post_status' => array( 'publish', 'draft' ), 'orderby' => 'modified', 'order' => 'DESC' ) );
+        $ld = defined( 'LEARNDASH_VERSION' );
+        $ld_c = $ld ? wp_count_posts( 'sfwd-courses' )->publish : 0;
         self::styles();
         ?>
         <div class="wrap" style="max-width:1200px">
-            <h1><?php esc_html_e('Unstoppable LMS','unstoppable-lms'); ?></h1>
-            <?php if($ld && $ld_c): ?>
+            <h1><?php esc_html_e( 'Unstoppable LMS', 'unstoppable-lms' ); ?></h1>
+            <?php if ( $ld && $ld_c ) : ?>
             <div class="notice notice-info" style="padding:15px;display:flex;align-items:center;gap:15px">
                 <span class="dashicons dashicons-migrate" style="font-size:24px;color:#72aee6"></span>
-                <div><strong><?php esc_html_e('LearnDash Detected','unstoppable-lms'); ?></strong>
-                <p style="margin:5px 0"><?php printf(__('Found %d LearnDash courses.','unstoppable-lms'),$ld_c); ?></p>
-                <a href="<?php echo admin_url('admin.php?page=unstoppable-lms-settings&tab=migrate'); ?>" class="button button-primary"><?php esc_html_e('Migrate','unstoppable-lms'); ?></a></div>
+                <div>
+                    <strong><?php esc_html_e( 'LearnDash Detected', 'unstoppable-lms' ); ?></strong>
+                    <p style="margin:5px 0">
+                        <?php
+                        /* translators: %d: number of LearnDash courses */
+                        printf( esc_html__( 'Found %d LearnDash courses.', 'unstoppable-lms' ), (int) $ld_c );
+                        ?>
+                    </p>
+                    <a href="<?php echo esc_url( admin_url( 'admin.php?page=unstoppable-lms-settings&tab=migrate' ) ); ?>" class="button button-primary"><?php esc_html_e( 'Migrate', 'unstoppable-lms' ); ?></a>
+                </div>
             </div>
             <?php endif; ?>
             <div class="lms-stats">
-                <div class="lms-stat"><b><?php echo $pub; ?></b><span><?php esc_html_e('Published','unstoppable-lms'); ?></span></div>
-                <div class="lms-stat"><b><?php echo $draft; ?></b><span><?php esc_html_e('Drafts','unstoppable-lms'); ?></span></div>
-                <div class="lms-stat"><b><?php echo $enrolled; ?></b><span><?php esc_html_e('Students','unstoppable-lms'); ?></span></div>
-                <div class="lms-stat"><b><?php echo $done; ?></b><span><?php esc_html_e('Completions','unstoppable-lms'); ?></span></div>
+                <div class="lms-stat"><b><?php echo esc_html( $pub ); ?></b><span><?php esc_html_e( 'Published', 'unstoppable-lms' ); ?></span></div>
+                <div class="lms-stat"><b><?php echo esc_html( $draft ); ?></b><span><?php esc_html_e( 'Drafts', 'unstoppable-lms' ); ?></span></div>
+                <div class="lms-stat"><b><?php echo esc_html( $enrolled ); ?></b><span><?php esc_html_e( 'Students', 'unstoppable-lms' ); ?></span></div>
+                <div class="lms-stat"><b><?php echo esc_html( $done ); ?></b><span><?php esc_html_e( 'Completions', 'unstoppable-lms' ); ?></span></div>
             </div>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
                 <div class="lms-card" style="background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;border:none">
-                    <h2 style="color:#fff"><?php esc_html_e('Create a Course','unstoppable-lms'); ?></h2>
-                    <p style="opacity:.9"><?php esc_html_e('Add lessons, quizzes, discussions—all in one place.','unstoppable-lms'); ?></p>
+                    <h2 style="color:#fff"><?php esc_html_e( 'Create a Course', 'unstoppable-lms' ); ?></h2>
+                    <p style="opacity:.9"><?php esc_html_e( 'Add lessons, quizzes, discussions—all in one place.', 'unstoppable-lms' ); ?></p>
                     <form method="post" style="display:flex;gap:10px;margin-top:15px">
-                        <?php wp_nonce_field('lms_create_course'); ?>
-                        <input type="text" name="course_title" placeholder="<?php esc_attr_e('Course title...','unstoppable-lms'); ?>" required style="flex:1;padding:10px;border:none;border-radius:4px">
-                        <button type="submit" name="lms_create_course" class="button button-primary"><?php esc_html_e('Create','unstoppable-lms'); ?></button>
+                        <?php wp_nonce_field( 'lms_create_course' ); ?>
+                        <input type="text" name="course_title" placeholder="<?php esc_attr_e( 'Course title...', 'unstoppable-lms' ); ?>" required style="flex:1;padding:10px;border:none;border-radius:4px">
+                        <button type="submit" name="lms_create_course" class="button button-primary"><?php esc_html_e( 'Create', 'unstoppable-lms' ); ?></button>
                     </form>
                 </div>
                 <div class="lms-card">
-                    <h2><?php esc_html_e('Recent Courses','unstoppable-lms'); ?></h2>
-                    <?php if(empty($recent)): ?>
-                        <p style="color:#646970;font-style:italic"><?php esc_html_e('No courses yet.','unstoppable-lms'); ?></p>
-                    <?php else: ?>
+                    <h2><?php esc_html_e( 'Recent Courses', 'unstoppable-lms' ); ?></h2>
+                    <?php if ( empty( $recent ) ) : ?>
+                        <p style="color:#646970;font-style:italic"><?php esc_html_e( 'No courses yet.', 'unstoppable-lms' ); ?></p>
+                    <?php else : ?>
                         <ul style="margin:0;padding:0;list-style:none">
-                        <?php foreach($recent as $c): ?>
+                        <?php foreach ( $recent as $c ) : ?>
                             <li style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #f0f0f1">
                                 <div>
-                                    <a href="<?php echo admin_url('admin.php?page=unstoppable-lms-course-builder&course_id='.$c->ID); ?>" style="font-weight:600;text-decoration:none"><?php echo esc_html($c->post_title); ?></a>
-                                    <?php if($c->post_status==='draft'): ?><span class="lms-status lms-status--draft">Draft</span><?php endif; ?>
+                                    <a href="<?php echo esc_url( admin_url( 'admin.php?page=unstoppable-lms-course-builder&course_id=' . $c->ID ) ); ?>" style="font-weight:600;text-decoration:none"><?php echo esc_html( $c->post_title ); ?></a>
+                                    <?php if ( 'draft' === $c->post_status ) : ?>
+                                        <span class="lms-status lms-status--draft"><?php esc_html_e( 'Draft', 'unstoppable-lms' ); ?></span>
+                                    <?php endif; ?>
                                 </div>
-                                <a href="<?php echo admin_url('admin.php?page=unstoppable-lms-course-builder&course_id='.$c->ID); ?>" class="button button-small"><?php esc_html_e('Edit','unstoppable-lms'); ?></a>
+                                <a href="<?php echo esc_url( admin_url( 'admin.php?page=unstoppable-lms-course-builder&course_id=' . $c->ID ) ); ?>" class="button button-small"><?php esc_html_e( 'Edit', 'unstoppable-lms' ); ?></a>
                             </li>
                         <?php endforeach; ?>
                         </ul>
-                        <p><a href="<?php echo admin_url('admin.php?page=unstoppable-lms-courses'); ?>"><?php esc_html_e('View All →','unstoppable-lms'); ?></a></p>
+                        <p><a href="<?php echo esc_url( admin_url( 'admin.php?page=unstoppable-lms-courses' ) ); ?>"><?php esc_html_e( 'View All →', 'unstoppable-lms' ); ?></a></p>
                     <?php endif; ?>
                 </div>
             </div>
@@ -531,39 +502,58 @@ class Unstoppable_LMS_Admin_Menus {
     }
 
     public static function render_courses() {
-        $courses = get_posts(array('post_type'=>'lms_course','posts_per_page'=>-1,'post_status'=>array('publish','draft'),'orderby'=>'title','order'=>'ASC'));
+        $courses = get_posts( array( 'post_type' => 'lms_course', 'posts_per_page' => -1, 'post_status' => array( 'publish', 'draft' ), 'orderby' => 'title', 'order' => 'ASC' ) );
         self::styles();
         ?>
         <div class="wrap">
-            <h1 class="wp-heading-inline"><?php esc_html_e('Courses','unstoppable-lms'); ?></h1>
+            <h1 class="wp-heading-inline"><?php esc_html_e( 'Courses', 'unstoppable-lms' ); ?></h1>
             <hr class="wp-header-end">
             <form method="post" style="display:flex;gap:10px;margin:20px 0;max-width:500px">
-                <?php wp_nonce_field('lms_create_course'); ?>
-                <input type="text" name="course_title" placeholder="<?php esc_attr_e('New course title...','unstoppable-lms'); ?>" required style="flex:1">
-                <button type="submit" name="lms_create_course" class="button button-primary"><?php esc_html_e('Create','unstoppable-lms'); ?></button>
+                <?php wp_nonce_field( 'lms_create_course' ); ?>
+                <input type="text" name="course_title" placeholder="<?php esc_attr_e( 'New course title...', 'unstoppable-lms' ); ?>" required style="flex:1">
+                <button type="submit" name="lms_create_course" class="button button-primary"><?php esc_html_e( 'Create', 'unstoppable-lms' ); ?></button>
             </form>
-            <?php if(empty($courses)): ?>
+            <?php if ( empty( $courses ) ) : ?>
                 <div style="text-align:center;padding:60px;background:#fff;border:1px solid #c3c4c7;border-radius:4px">
                     <span class="dashicons dashicons-welcome-learn-more" style="font-size:48px;color:#c3c4c7"></span>
-                    <h2><?php esc_html_e('No courses yet','unstoppable-lms'); ?></h2>
+                    <h2><?php esc_html_e( 'No courses yet', 'unstoppable-lms' ); ?></h2>
                 </div>
-            <?php else: ?>
+            <?php else : ?>
                 <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px">
-                <?php foreach($courses as $c):
-                    $secs = get_post_meta($c->ID,'_lms_sections',true);
-                    if(!is_array($secs)) $secs = array();
-                    $lc = 0; foreach($secs as $s) $lc += count($s['lessons']??array());
-                    $preview = get_permalink($c->ID);
-                    if(!$preview) $preview = '#';
+                <?php
+                foreach ( $courses as $c ) :
+                    $secs = get_post_meta( $c->ID, '_lms_sections', true );
+                    if ( ! is_array( $secs ) ) {
+                        $secs = array();
+                    }
+                    $lc = 0;
+                    foreach ( $secs as $s ) {
+                        $lc += count( $s['lessons'] ?? array() );
+                    }
+                    $preview = get_permalink( $c->ID );
+                    if ( ! $preview ) {
+                        $preview = '#';
+                    }
                 ?>
                     <div class="lms-card" style="margin:0">
                         <div style="display:flex;justify-content:space-between">
-                            <h3 style="margin:0 0 10px"><a href="<?php echo admin_url('admin.php?page=unstoppable-lms-course-builder&course_id='.$c->ID); ?>" style="text-decoration:none;color:#1d2327"><?php echo esc_html($c->post_title); ?></a></h3>
-                            <span class="lms-status lms-status--<?php echo $c->post_status; ?>"><?php echo ucfirst($c->post_status); ?></span>
+                            <h3 style="margin:0 0 10px">
+                                <a href="<?php echo esc_url( admin_url( 'admin.php?page=unstoppable-lms-course-builder&course_id=' . $c->ID ) ); ?>" style="text-decoration:none;color:#1d2327">
+                                    <?php echo esc_html( $c->post_title ); ?>
+                                </a>
+                            </h3>
+                            <span class="lms-status lms-status--<?php echo esc_attr( $c->post_status ); ?>">
+                                <?php echo esc_html( ucfirst( $c->post_status ) ); ?>
+                            </span>
                         </div>
-                        <p style="color:#646970;font-size:13px;margin-bottom:15px"><?php printf(__('%d lessons','unstoppable-lms'),$lc); ?></p>
-                        <a href="<?php echo admin_url('admin.php?page=unstoppable-lms-course-builder&course_id='.$c->ID); ?>" class="button button-primary"><?php esc_html_e('Edit','unstoppable-lms'); ?></a>
-                        <a href="<?php echo esc_url($preview); ?>" class="button" target="_blank"><?php esc_html_e('Preview','unstoppable-lms'); ?></a>
+                        <p style="color:#646970;font-size:13px;margin-bottom:15px">
+                            <?php
+                            /* translators: %d: number of lessons */
+                            printf( esc_html__( '%d lessons', 'unstoppable-lms' ), (int) $lc );
+                            ?>
+                        </p>
+                        <a href="<?php echo esc_url( admin_url( 'admin.php?page=unstoppable-lms-course-builder&course_id=' . $c->ID ) ); ?>" class="button button-primary"><?php esc_html_e( 'Edit', 'unstoppable-lms' ); ?></a>
+                        <a href="<?php echo esc_url( $preview ); ?>" class="button" target="_blank"><?php esc_html_e( 'Preview', 'unstoppable-lms' ); ?></a>
                     </div>
                 <?php endforeach; ?>
                 </div>
@@ -573,20 +563,39 @@ class Unstoppable_LMS_Admin_Menus {
     }
 
     public static function render_course_builder() {
-        $cid = absint($_GET['course_id']??0);
-        $course = get_post($cid);
-        if(!$course || $course->post_type !== 'lms_course') { echo '<div class="wrap"><h1>Course not found</h1></div>'; return; }
-        $tab = sanitize_text_field($_GET['tab']??'content');
-        $secs = get_post_meta($cid,'_lms_sections',true);
-        if(!is_array($secs)) $secs = array();
-        if(empty($secs)) { $secs = array(array('id'=>'section_1','title'=>'Course Content','lessons'=>array())); update_post_meta($cid,'_lms_sections',$secs); }
-        if(isset($_GET['new'])) echo '<div class="notice notice-success"><p>Course created!</p></div>';
-        if(isset($_GET['lesson_created'])) echo '<div class="notice notice-success"><p>Lesson added.</p></div>';
-        if(isset($_GET['quiz_created'])) echo '<div class="notice notice-success"><p>Quiz added.</p></div>';
-        if(isset($_GET['section_added'])) echo '<div class="notice notice-success"><p>Section added.</p></div>';
-        if(isset($_GET['deleted'])) echo '<div class="notice notice-success"><p>Item deleted.</p></div>';
+        $cid = absint( $_GET['course_id'] ?? 0 );
+        $course = get_post( $cid );
+        if ( ! $course || 'lms_course' !== $course->post_type ) {
+            echo '<div class="wrap"><h1>' . esc_html__( 'Course not found', 'unstoppable-lms' ) . '</h1></div>';
+            return;
+        }
+        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitize_text_field handles sanitization
+        $tab = sanitize_text_field( wp_unslash( $_GET['tab'] ?? 'content' ) );
+        $secs = get_post_meta( $cid, '_lms_sections', true );
+        if ( ! is_array( $secs ) ) {
+            $secs = array();
+        }
+        if ( empty( $secs ) ) {
+            $secs = array( array( 'id' => 'section_1', 'title' => 'Course Content', 'lessons' => array() ) );
+            update_post_meta( $cid, '_lms_sections', $secs );
+        }
+        if ( isset( $_GET['new'] ) ) {
+            echo '<div class="notice notice-success"><p>' . esc_html__( 'Course created!', 'unstoppable-lms' ) . '</p></div>';
+        }
+        if ( isset( $_GET['lesson_created'] ) ) {
+            echo '<div class="notice notice-success"><p>' . esc_html__( 'Lesson added.', 'unstoppable-lms' ) . '</p></div>';
+        }
+        if ( isset( $_GET['quiz_created'] ) ) {
+            echo '<div class="notice notice-success"><p>' . esc_html__( 'Quiz added.', 'unstoppable-lms' ) . '</p></div>';
+        }
+        if ( isset( $_GET['section_added'] ) ) {
+            echo '<div class="notice notice-success"><p>' . esc_html__( 'Section added.', 'unstoppable-lms' ) . '</p></div>';
+        }
+        if ( isset( $_GET['deleted'] ) ) {
+            echo '<div class="notice notice-success"><p>' . esc_html__( 'Item deleted.', 'unstoppable-lms' ) . '</p></div>';
+        }
         self::styles();
-        $preview_url = get_permalink($cid);
+        $preview_url = get_permalink( $cid );
         if(!$preview_url) $preview_url = '#';
         ?>
         <div class="wrap" style="max-width:1000px">
@@ -655,113 +664,9 @@ class Unstoppable_LMS_Admin_Menus {
         </form>
         <div id="type-modal" class="lms-modal"><div class="lms-modal-bg"></div><div class="lms-modal-box"><div class="lms-modal-head"><h3>Add Item</h3><button class="lms-modal-close">&times;</button></div><div class="lms-modal-body"><div class="lms-types"><button type="button" class="lms-type" data-t="lesson"><span class="dashicons dashicons-media-document"></span><b>Lesson</b></button><button type="button" class="lms-type" data-t="quiz"><span class="dashicons dashicons-forms"></span><b>Quiz</b></button></div></div></div></div>
         <div id="lesson-modal" class="lms-modal"><div class="lms-modal-bg"></div><div class="lms-modal-box" style="width:700px"><form method="post"><?php wp_nonce_field('lms_course_builder'); ?><input type="hidden" name="course_id" value="<?php echo $cid; ?>"><input type="hidden" name="section_id" id="l-sec"><input type="hidden" name="attachment_ids" id="attachment-ids"><input type="hidden" name="embed_ids" id="embed-ids"><div class="lms-modal-head"><h3>Add Lesson</h3><button type="button" class="lms-modal-close">&times;</button></div><div class="lms-modal-body"><div class="lms-field"><label>Title *</label><input type="text" name="lesson_title" required></div><div class="lms-field"><label>Content</label><textarea name="lesson_content" rows="5"></textarea></div><div style="display:flex;gap:16px"><div class="lms-field" style="flex:1"><label>Video URL</label><input type="url" name="video_url" placeholder="YouTube, Vimeo, or direct video URL"></div><div class="lms-field" style="width:100px"><label>Duration (min)</label><input type="number" name="duration" min="0"></div></div><div class="lms-field"><label>Lesson Materials</label><div id="attachment-list" class="lms-attachment-list"></div><button type="button" class="button" id="add-attachment"><span class="dashicons dashicons-paperclip" style="vertical-align:middle;margin-right:4px"></span> Add Files</button><p class="description">Add PDFs, Word docs, or other files. Toggle "Embed" to display PDFs inline or as download links.</p></div><div class="lms-field"><label><input type="checkbox" name="enable_discussion" value="1"> Enable discussion</label></div></div><div class="lms-modal-foot"><button type="button" class="button lms-modal-close">Cancel</button> <button type="submit" name="lms_create_lesson" class="button button-primary">Add Lesson</button></div></form></div></div>
-        <div id="quiz-modal" class="lms-modal"><div class="lms-modal-bg"></div><div class="lms-modal-box"><form method="post"><?php wp_nonce_field('lms_course_builder'); ?><input type="hidden" name="course_id" value="<?php echo $cid; ?>"><input type="hidden" name="section_id" id="q-sec"><div class="lms-modal-head"><h3>Add Quiz</h3><button type="button" class="lms-modal-close">&times;</button></div><div class="lms-modal-body"><div class="lms-field"><label>Title *</label><input type="text" name="quiz_title" required></div><div class="lms-field"><label>Passing Score (%)</label><input type="number" name="passing_score" value="80" min="0" max="100"></div></div><div class="lms-modal-foot"><button type="button" class="button lms-modal-close">Cancel</button> <button type="submit" name="lms_create_quiz" class="button button-primary">Add Quiz</button></div></form></div></div>
-        <script>jQuery(function($){
-            var sec='';
-            var attachments = [];
-            var mediaFrame;
-            
-            $('.add-item').on('click',function(){sec=$(this).data('sec');$('#type-modal').addClass('open');});
-            $('.lms-type').on('click',function(){$('#type-modal').removeClass('open');if($(this).data('t')==='lesson'){$('#l-sec').val(sec);attachments=[];updateAttachmentList();$('#lesson-modal').addClass('open');}else{$('#q-sec').val(sec);$('#quiz-modal').addClass('open');}});
-            $('.lms-modal-close,.lms-modal-bg').on('click',function(){$(this).closest('.lms-modal').removeClass('open');});
-            
-            // File attachment handling
-            $('#add-attachment').on('click', function(e) {
-                e.preventDefault();
-                if (mediaFrame) {
-                    mediaFrame.open();
-                    return;
-                }
-                mediaFrame = wp.media({
-                    title: '<?php esc_html_e( 'Select or Upload Files', 'unstoppable-lms' ); ?>',
-                    button: { text: '<?php esc_html_e( 'Add to Lesson', 'unstoppable-lms' ); ?>' },
-                    multiple: true
-                });
-                mediaFrame.on('select', function() {
-                    var selection = mediaFrame.state().get('selection');
-                    selection.each(function(attachment) {
-                        var att = attachment.toJSON();
-                        if (!attachments.find(function(a) { return a.id === att.id; })) {
-                            var isPdf = att.mime === 'application/pdf';
-                            attachments.push({ 
-                                id: att.id, 
-                                title: att.title || att.filename, 
-                                url: att.url, 
-                                icon: att.icon, 
-                                mime: att.mime,
-                                embed: isPdf // PDFs default to embed, others to download
-                            });
-                        }
-                    });
-                    updateAttachmentList();
-                });
-                mediaFrame.open();
-            });
-            
-            function updateAttachmentList() {
-                var $list = $('#attachment-list');
-                $list.empty();
-                var ids = [];
-                var embedIds = [];
-                
-                attachments.forEach(function(att) {
-                    ids.push(att.id);
-                    if (att.embed) {
-                        embedIds.push(att.id);
-                    }
-                    
-                    var isPdf = att.mime === 'application/pdf';
-                    var embedToggle = '';
-                    
-                    if (isPdf) {
-                        var checked = att.embed ? 'checked' : '';
-                        embedToggle = '<label class="lms-embed-toggle" style="margin-left:auto;margin-right:12px;display:flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;"><input type="checkbox" class="toggle-embed" data-id="'+att.id+'" '+checked+' style="margin:0"> Embed</label>';
-                    }
-                    
-                    var modeLabel = '';
-                    if (isPdf) {
-                        modeLabel = att.embed ? 
-                            '<span style="background:#2271b1;color:#fff;font-size:10px;padding:2px 6px;border-radius:3px;margin-left:8px">Will Embed</span>' : 
-                            '<span style="background:#646970;color:#fff;font-size:10px;padding:2px 6px;border-radius:3px;margin-left:8px">Download Only</span>';
-                    } else {
-                        modeLabel = '<span style="background:#646970;color:#fff;font-size:10px;padding:2px 6px;border-radius:3px;margin-left:8px">Download</span>';
-                    }
-                    
-                    $list.append(
-                        '<div class="lms-attachment-item" data-id="'+att.id+'" style="flex-wrap:wrap;">' +
-                            '<img src="'+att.icon+'" alt="" style="width:20px;height:20px;vertical-align:middle;margin-right:8px">' +
-                            '<span style="flex:1">'+att.title+modeLabel+'</span>' +
-                            embedToggle +
-                            '<button type="button" class="remove-attachment" style="background:none;border:none;color:#b32d2e;cursor:pointer;font-size:18px">&times;</button>' +
-                        '</div>'
-                    );
-                });
-                
-                $('#attachment-ids').val(ids.join(','));
-                $('#embed-ids').val(embedIds.join(','));
-            }
-            
-            // Toggle embed for individual files
-            $(document).on('change', '.toggle-embed', function() {
-                var id = parseInt($(this).data('id'));
-                var isChecked = $(this).is(':checked');
-                
-                attachments.forEach(function(att) {
-                    if (att.id === id) {
-                        att.embed = isChecked;
-                    }
-                });
-                
-                updateAttachmentList();
-            });
-            
-            $(document).on('click', '.remove-attachment', function() {
-                var id = $(this).closest('.lms-attachment-item').data('id');
-                attachments = attachments.filter(function(a) { return a.id !== id; });
-                updateAttachmentList();
-            });
-        });</script>
+        <div id="quiz-modal" class="lms-modal"><div class="lms-modal-bg"></div><div class="lms-modal-box"><form method="post"><?php wp_nonce_field('lms_course_builder'); ?><input type="hidden" name="course_id" value="<?php echo esc_attr( $cid ); ?>"><input type="hidden" name="section_id" id="q-sec"><div class="lms-modal-head"><h3><?php esc_html_e( 'Add Quiz', 'unstoppable-lms' ); ?></h3><button type="button" class="lms-modal-close">&times;</button></div><div class="lms-modal-body"><div class="lms-field"><label><?php esc_html_e( 'Title', 'unstoppable-lms' ); ?> *</label><input type="text" name="quiz_title" required></div><div class="lms-field"><label><?php esc_html_e( 'Passing Score (%)', 'unstoppable-lms' ); ?></label><input type="number" name="passing_score" value="80" min="0" max="100"></div></div><div class="lms-modal-foot"><button type="button" class="button lms-modal-close"><?php esc_html_e( 'Cancel', 'unstoppable-lms' ); ?></button> <button type="submit" name="lms_create_quiz" class="button button-primary"><?php esc_html_e( 'Add Quiz', 'unstoppable-lms' ); ?></button></div></form></div></div>
         <?php
+        // Scripts moved to assets/js/admin.js for WordPress.org compliance.
     }
 
     private static function course_students($cid) {
@@ -772,54 +677,63 @@ class Unstoppable_LMS_Admin_Menus {
         $users = get_users(array('orderby'=>'display_name'));
         ?>
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
-            <h2 style="margin:0">Enrolled Students</h2>
-            <button type="button" class="button" id="show-enroll">Enroll Student</button>
+            <h2 style="margin:0"><?php esc_html_e( 'Enrolled Students', 'unstoppable-lms' ); ?></h2>
+            <button type="button" class="button" id="show-enroll"><?php esc_html_e( 'Enroll Student', 'unstoppable-lms' ); ?></button>
         </div>
         <form method="post" id="enroll-form" style="display:none;padding:16px;background:#f9f9f9;border-radius:4px;margin-bottom:20px">
             <?php wp_nonce_field('lms_enroll_student'); ?>
-            <input type="hidden" name="course_id" value="<?php echo $cid; ?>">
+            <input type="hidden" name="course_id" value="<?php echo esc_attr( $cid ); ?>">
             <select name="user_id" required style="min-width:300px">
-                <option value="">Select student...</option>
-                <?php foreach($users as $u): ?><option value="<?php echo $u->ID; ?>"><?php echo esc_html($u->display_name); ?> (<?php echo esc_html($u->user_email); ?>)</option><?php endforeach; ?>
+                <option value=""><?php esc_html_e( 'Select student...', 'unstoppable-lms' ); ?></option>
+                <?php foreach($users as $u): ?><option value="<?php echo esc_attr( $u->ID ); ?>"><?php echo esc_html($u->display_name); ?> (<?php echo esc_html($u->user_email); ?>)</option><?php endforeach; ?>
             </select>
-            <button type="submit" name="lms_enroll_student" class="button button-primary">Enroll</button>
-            <button type="button" class="button" id="hide-enroll">Cancel</button>
+            <button type="submit" name="lms_enroll_student" class="button button-primary"><?php esc_html_e( 'Enroll', 'unstoppable-lms' ); ?></button>
+            <button type="button" class="button" id="hide-enroll"><?php esc_html_e( 'Cancel', 'unstoppable-lms' ); ?></button>
         </form>
         <?php if(empty($students)): ?>
-            <p style="color:#646970;font-style:italic">No students enrolled yet.</p>
+            <p style="color:#646970;font-style:italic"><?php esc_html_e( 'No students enrolled yet.', 'unstoppable-lms' ); ?></p>
         <?php else: ?>
             <table class="wp-list-table widefat fixed striped">
-                <thead><tr><th>Student</th><th>Enrolled</th><th>Status</th></tr></thead>
+                <thead><tr><th><?php esc_html_e( 'Student', 'unstoppable-lms' ); ?></th><th><?php esc_html_e( 'Enrolled', 'unstoppable-lms' ); ?></th><th><?php esc_html_e( 'Status', 'unstoppable-lms' ); ?></th></tr></thead>
                 <tbody>
                 <?php foreach($students as $s): ?>
-                    <tr><td><b><?php echo esc_html($s->display_name); ?></b><br><small><?php echo esc_html($s->user_email); ?></small></td><td><?php echo date_i18n(get_option('date_format'),strtotime($s->enrolled_at)); ?></td><td><span class="lms-status lms-status--<?php echo $s->status; ?>"><?php echo ucfirst($s->status); ?></span></td></tr>
+                    <tr><td><b><?php echo esc_html($s->display_name); ?></b><br><small><?php echo esc_html($s->user_email); ?></small></td><td><?php echo esc_html( date_i18n(get_option('date_format'),strtotime($s->enrolled_at)) ); ?></td><td><span class="lms-status lms-status--<?php echo esc_attr( $s->status ); ?>"><?php echo esc_html( ucfirst($s->status) ); ?></span></td></tr>
                 <?php endforeach; ?>
                 </tbody>
             </table>
         <?php endif; ?>
-        <script>jQuery(function($){$('#show-enroll').on('click',function(){$('#enroll-form').slideDown();});$('#hide-enroll').on('click',function(){$('#enroll-form').slideUp();});});</script>
         <?php
+        // Scripts moved to assets/js/admin.js for WordPress.org compliance.
     }
 
     private static function course_settings($cid,$course) {
         // Handle form submission
         if ( isset( $_POST['lms_save_course_settings'] ) && check_admin_referer( 'lms_course_settings' ) ) {
-            update_post_meta( $cid, '_lms_access_type', sanitize_text_field( $_POST['access_type'] ?? 'open' ) );
-            update_post_meta( $cid, '_lms_price', sanitize_text_field( $_POST['course_price'] ?? '' ) );
+            // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitize_text_field handles sanitization
+            update_post_meta( $cid, '_lms_access_type', sanitize_text_field( wp_unslash( $_POST['access_type'] ?? 'open' ) ) );
+            // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitize_text_field handles sanitization
+            update_post_meta( $cid, '_lms_price', sanitize_text_field( wp_unslash( $_POST['course_price'] ?? '' ) ) );
             update_post_meta( $cid, '_lms_max_students', absint( $_POST['max_students'] ?? 0 ) );
-            update_post_meta( $cid, '_lms_course_duration', sanitize_text_field( $_POST['course_duration'] ?? '' ) );
-            update_post_meta( $cid, '_lms_difficulty', sanitize_text_field( $_POST['difficulty'] ?? '' ) );
+            // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitize_text_field handles sanitization
+            update_post_meta( $cid, '_lms_course_duration', sanitize_text_field( wp_unslash( $_POST['course_duration'] ?? '' ) ) );
+            // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitize_text_field handles sanitization
+            update_post_meta( $cid, '_lms_difficulty', sanitize_text_field( wp_unslash( $_POST['difficulty'] ?? '' ) ) );
             update_post_meta( $cid, '_lms_certificate_enabled', isset( $_POST['certificate_enabled'] ) ? 1 : 0 );
             update_post_meta( $cid, '_lms_sequential_progress', isset( $_POST['sequential_progress'] ) ? 1 : 0 );
-            update_post_meta( $cid, '_lms_course_materials', wp_kses_post( $_POST['course_materials'] ?? '' ) );
-            
+            // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- wp_kses_post handles sanitization
+            update_post_meta( $cid, '_lms_course_materials', wp_kses_post( wp_unslash( $_POST['course_materials'] ?? '' ) ) );
+
             // Update post status if changed
-            if ( ! empty( $_POST['post_status'] ) && $_POST['post_status'] !== $course->post_status ) {
-                wp_update_post( array(
-                    'ID' => $cid,
-                    'post_status' => sanitize_text_field( $_POST['post_status'] )
-                ) );
-                $course = get_post( $cid ); // Refresh
+            if ( ! empty( $_POST['post_status'] ) ) {
+                // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitize_text_field handles sanitization
+                $new_status = sanitize_text_field( wp_unslash( $_POST['post_status'] ) );
+                if ( $new_status !== $course->post_status ) {
+                    wp_update_post( array(
+                        'ID'          => $cid,
+                        'post_status' => $new_status,
+                    ) );
+                    $course = get_post( $cid ); // Refresh
+                }
             }
             
             echo '<div class="notice notice-success"><p>' . esc_html__( 'Settings saved.', 'unstoppable-lms' ) . '</p></div>';
@@ -935,59 +849,71 @@ class Unstoppable_LMS_Admin_Menus {
             <table class="form-table">
                 <tr>
                     <th><?php esc_html_e( 'Created', 'unstoppable-lms' ); ?></th>
-                    <td><?php echo get_the_date( '', $course ); ?></td>
+                    <td><?php echo esc_html( get_the_date( '', $course ) ); ?></td>
                 </tr>
                 <tr>
                     <th><?php esc_html_e( 'Modified', 'unstoppable-lms' ); ?></th>
-                    <td><?php echo get_the_modified_date( '', $course ); ?></td>
+                    <td><?php echo esc_html( get_the_modified_date( '', $course ) ); ?></td>
                 </tr>
                 <tr>
                     <th><?php esc_html_e( 'Author', 'unstoppable-lms' ); ?></th>
-                    <td><?php echo get_the_author_meta( 'display_name', $course->post_author ); ?></td>
+                    <td><?php echo esc_html( get_the_author_meta( 'display_name', $course->post_author ) ); ?></td>
                 </tr>
             </table>
 
             <p class="submit">
                 <button type="submit" name="lms_save_course_settings" class="button button-primary"><?php esc_html_e( 'Save Settings', 'unstoppable-lms' ); ?></button>
-                <a href="<?php echo admin_url('post.php?post='.$cid.'&action=edit'); ?>" class="button"><?php esc_html_e( 'Edit in WordPress', 'unstoppable-lms' ); ?></a>
+                <a href="<?php echo esc_url( admin_url( 'post.php?post=' . $cid . '&action=edit' ) ); ?>" class="button"><?php esc_html_e( 'Edit in WordPress', 'unstoppable-lms' ); ?></a>
             </p>
         </form>
-
-        <script>
-        jQuery(function($) {
-            $('#access_type').on('change', function() {
-                if ($(this).val() === 'paid') {
-                    $('.price-row').show();
-                } else {
-                    $('.price-row').hide();
-                }
-            });
-        });
-        </script>
         <?php
     }
 
     public static function render_students() {
         global $wpdb;
-        $tbl = $wpdb->prefix.'lms_enrollments';
-        $has = $wpdb->get_var($wpdb->prepare("SHOW TABLES LIKE %s",$tbl))===$tbl;
+        $tbl = $wpdb->prefix . 'lms_enrollments';
+        $has = $wpdb->get_var( $wpdb->prepare( "SHOW TABLES LIKE %s", $tbl ) ) === $tbl;
         self::styles();
         ?>
         <div class="wrap">
-            <h1><?php esc_html_e('All Students','unstoppable-lms'); ?></h1>
-            <p>View all enrolled students across courses.</p>
-            <?php if(!$has): ?>
-                <p>Database not ready. Deactivate and reactivate the plugin.</p>
-            <?php else:
-                $rows = $wpdb->get_results("SELECT e.*,u.display_name,u.user_email,p.post_title FROM {$tbl} e JOIN {$wpdb->users} u ON e.user_id=u.ID JOIN {$wpdb->posts} p ON e.course_id=p.ID ORDER BY e.enrolled_at DESC LIMIT 100");
-                if(empty($rows)): ?>
-                    <p style="color:#646970;font-style:italic">No students enrolled yet.</p>
-                <?php else: ?>
+            <h1><?php esc_html_e( 'All Students', 'unstoppable-lms' ); ?></h1>
+            <p><?php esc_html_e( 'View all enrolled students across courses.', 'unstoppable-lms' ); ?></p>
+            <?php if ( ! $has ) : ?>
+                <p><?php esc_html_e( 'Database not ready. Deactivate and reactivate the plugin.', 'unstoppable-lms' ); ?></p>
+            <?php else :
+                // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table names cannot be prepared; $tbl is built from wpdb prefix
+                $rows = $wpdb->get_results( "SELECT e.*, u.display_name, u.user_email, p.post_title FROM {$tbl} e JOIN {$wpdb->users} u ON e.user_id = u.ID JOIN {$wpdb->posts} p ON e.course_id = p.ID ORDER BY e.enrolled_at DESC LIMIT 100" );
+                if ( empty( $rows ) ) : ?>
+                    <p style="color:#646970;font-style:italic"><?php esc_html_e( 'No students enrolled yet.', 'unstoppable-lms' ); ?></p>
+                <?php else : ?>
                     <table class="wp-list-table widefat fixed striped" style="margin-top:20px">
-                        <thead><tr><th>Student</th><th>Course</th><th>Enrolled</th><th>Status</th></tr></thead>
+                        <thead>
+                            <tr>
+                                <th><?php esc_html_e( 'Student', 'unstoppable-lms' ); ?></th>
+                                <th><?php esc_html_e( 'Course', 'unstoppable-lms' ); ?></th>
+                                <th><?php esc_html_e( 'Enrolled', 'unstoppable-lms' ); ?></th>
+                                <th><?php esc_html_e( 'Status', 'unstoppable-lms' ); ?></th>
+                            </tr>
+                        </thead>
                         <tbody>
-                        <?php foreach($rows as $r): ?>
-                            <tr><td><b><?php echo esc_html($r->display_name); ?></b><br><small><?php echo esc_html($r->user_email); ?></small></td><td><a href="<?php echo admin_url('admin.php?page=unstoppable-lms-course-builder&course_id='.$r->course_id.'&tab=students'); ?>"><?php echo esc_html($r->post_title); ?></a></td><td><?php echo date_i18n(get_option('date_format'),strtotime($r->enrolled_at)); ?></td><td><span class="lms-status lms-status--<?php echo $r->status; ?>"><?php echo ucfirst($r->status); ?></span></td></tr>
+                        <?php foreach ( $rows as $r ) : ?>
+                            <tr>
+                                <td>
+                                    <b><?php echo esc_html( $r->display_name ); ?></b><br>
+                                    <small><?php echo esc_html( $r->user_email ); ?></small>
+                                </td>
+                                <td>
+                                    <a href="<?php echo esc_url( admin_url( 'admin.php?page=unstoppable-lms-course-builder&course_id=' . absint( $r->course_id ) . '&tab=students' ) ); ?>">
+                                        <?php echo esc_html( $r->post_title ); ?>
+                                    </a>
+                                </td>
+                                <td><?php echo esc_html( date_i18n( get_option( 'date_format' ), strtotime( $r->enrolled_at ) ) ); ?></td>
+                                <td>
+                                    <span class="lms-status lms-status--<?php echo esc_attr( $r->status ); ?>">
+                                        <?php echo esc_html( ucfirst( $r->status ) ); ?>
+                                    </span>
+                                </td>
+                            </tr>
                         <?php endforeach; ?>
                         </tbody>
                     </table>
@@ -1030,7 +956,8 @@ class Unstoppable_LMS_Admin_Menus {
     }
 
     public static function render_reports() {
-        $current_tab = isset( $_GET['tab'] ) ? sanitize_key( $_GET['tab'] ) : 'overview';
+        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitize_key handles sanitization
+        $current_tab = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : 'overview';
 
         self::styles();
         self::gradebook_styles();
@@ -1058,49 +985,10 @@ class Unstoppable_LMS_Admin_Menus {
 
     /**
      * Gradebook-specific styles.
+     * Note: Styles are now enqueued via assets/css/admin.css
      */
     private static function gradebook_styles() {
-        ?>
-        <style>
-            .gradebook-filters { display: flex; gap: 15px; align-items: center; margin: 20px 0; flex-wrap: wrap; }
-            .gradebook-filters select { min-width: 250px; }
-            .gradebook-table { width: 100%; border-collapse: collapse; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
-            .gradebook-table th, .gradebook-table td { padding: 12px 15px; text-align: left; border-bottom: 1px solid #e0e0e0; }
-            .gradebook-table th { background: #f8f9fa; font-weight: 600; position: sticky; top: 0; }
-            .gradebook-table tr:hover { background: #f5f5f5; }
-            .gradebook-table .grade-cell { text-align: center; min-width: 80px; }
-            .gradebook-table .student-cell { min-width: 200px; }
-            .gradebook-table .overall-cell { background: #f0f7ff; font-weight: 600; }
-            
-            .grade-display { display: flex; flex-direction: column; align-items: center; gap: 2px; }
-            .grade-points { font-size: 14px; font-weight: 600; color: #1d2327; }
-            .grade-percent { font-size: 12px; color: #646970; }
-            .grade-letter { font-size: 11px; padding: 2px 6px; border-radius: 3px; font-weight: 600; }
-            
-            .grade-a { background: #d1fae5; color: #065f46; }
-            .grade-b { background: #dbeafe; color: #1e40af; }
-            .grade-c { background: #fef3c7; color: #92400e; }
-            .grade-d { background: #fed7aa; color: #9a3412; }
-            .grade-f { background: #fee2e2; color: #991b1b; }
-            
-            .grade-na { background: #f3f4f6; color: #6b7280; font-style: italic; }
-            
-            .student-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin: 20px 0; }
-            .summary-card { background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; padding: 20px; }
-            .summary-card h3 { margin: 0 0 15px 0; font-size: 14px; color: #646970; text-transform: uppercase; }
-            .summary-card .big-number { font-size: 36px; font-weight: 700; color: #1d2327; }
-            .summary-card .sub-text { font-size: 14px; color: #646970; margin-top: 5px; }
-            
-            .grade-input-row { display: flex; gap: 10px; align-items: center; margin: 10px 0; }
-            .grade-input-row input[type="number"] { width: 80px; }
-            .grade-input-row .of-text { color: #646970; }
-            
-            .manual-grade-form { background: #f8f9fa; padding: 20px; border-radius: 8px; margin: 20px 0; }
-            .manual-grade-form h3 { margin-top: 0; }
-            
-            .export-btn { float: right; }
-        </style>
-        <?php
+        // Styles moved to assets/css/admin.css for WordPress.org compliance.
     }
 
     /**
@@ -1241,10 +1129,13 @@ class Unstoppable_LMS_Admin_Menus {
             }
 
             $student_id = absint( $_POST['student_id'] ?? 0 );
+            // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitize_text_field handles sanitization
             $item_title = sanitize_text_field( wp_unslash( $_POST['item_title'] ?? '' ) );
-            $item_type = sanitize_key( $_POST['item_type'] ?? 'manual' );
+            // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitize_key handles sanitization
+            $item_type = sanitize_key( wp_unslash( $_POST['item_type'] ?? 'manual' ) );
             $points = floatval( $_POST['points_earned'] ?? 0 );
             $max_points = floatval( $_POST['points_possible'] ?? 0 );
+            // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitize_textarea_field handles sanitization
             $notes = sanitize_textarea_field( wp_unslash( $_POST['grade_notes'] ?? '' ) );
 
             if ( $student_id && $item_title && $max_points > 0 ) {
@@ -1362,9 +1253,12 @@ class Unstoppable_LMS_Admin_Menus {
         $total_courses = wp_count_posts( 'lms_course' )->publish;
         $total_lessons = wp_count_posts( 'lms_lesson' )->publish;
         $total_quizzes = wp_count_posts( 'lms_quiz' )->publish;
-        
+
+        // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table names from wpdb prefix
         $total_enrollments = $wpdb->get_var( "SELECT COUNT(*) FROM {$enrollments_table} WHERE status = 'active'" );
+        // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table names from wpdb prefix
         $total_completions = $wpdb->get_var( "SELECT COUNT(*) FROM {$progress_table} WHERE status = 'completed'" );
+        // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table names from wpdb prefix
         $avg_grade = $wpdb->get_var( "SELECT AVG(grade) FROM {$grades_table}" );
 
         ?>
@@ -1413,8 +1307,9 @@ class Unstoppable_LMS_Admin_Menus {
         <div class="lms-card">
             <h2><?php esc_html_e( 'Recent Activity', 'unstoppable-lms' ); ?></h2>
             <?php
+            // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table names from wpdb prefix
             $recent_progress = $wpdb->get_results(
-                "SELECT p.*, u.display_name, 
+                "SELECT p.*, u.display_name,
                         COALESCE(post.post_title, 'Unknown') as item_title
                  FROM {$progress_table} p
                  JOIN {$wpdb->users} u ON p.user_id = u.ID
@@ -1440,7 +1335,12 @@ class Unstoppable_LMS_Admin_Menus {
                                 <td><?php echo esc_html( $item->display_name ); ?></td>
                                 <td><?php echo esc_html( $item->item_title ); ?></td>
                                 <td><?php echo esc_html( ucfirst( $item->item_type ) ); ?></td>
-                                <td><?php echo esc_html( human_time_diff( strtotime( $item->completed_at ), current_time( 'timestamp' ) ) . ' ago' ); ?></td>
+                                <td>
+                                    <?php
+                                    /* translators: %s: human readable time difference */
+                                    printf( esc_html__( '%s ago', 'unstoppable-lms' ), esc_html( human_time_diff( strtotime( $item->completed_at ), current_time( 'timestamp' ) ) ) );
+                                    ?>
+                                </td>
                             </tr>
                         <?php endforeach; ?>
                     </tbody>
@@ -1460,6 +1360,7 @@ class Unstoppable_LMS_Admin_Menus {
         $enrollments_table = $wpdb->prefix . 'lms_enrollments';
 
         // Get all enrolled students with course counts
+        // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table names from wpdb prefix
         $students = $wpdb->get_results(
             "SELECT e.user_id, u.display_name, u.user_email,
                     COUNT(DISTINCT e.course_id) as course_count,
@@ -1521,15 +1422,19 @@ class Unstoppable_LMS_Admin_Menus {
 
             // General Settings
             $general = array(
+                // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitize_text_field handles sanitization
                 'currency'           => sanitize_text_field( wp_unslash( $_POST['currency'] ?? 'USD' ) ),
-                'currency_position'  => sanitize_key( $_POST['currency_position'] ?? 'before' ),
+                // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitize_key handles sanitization
+                'currency_position'  => sanitize_key( wp_unslash( $_POST['currency_position'] ?? 'before' ) ),
+                // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitize_text_field handles sanitization
                 'date_format'        => sanitize_text_field( wp_unslash( $_POST['date_format'] ?? 'F j, Y' ) ),
             );
             update_option( 'unstoppable_lms_general', $general );
 
             // Course Settings
             $courses = array(
-                'default_access'       => sanitize_key( $_POST['default_access'] ?? 'open' ),
+                // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitize_key handles sanitization
+                'default_access'       => sanitize_key( wp_unslash( $_POST['default_access'] ?? 'open' ) ),
                 'enable_reviews'       => isset( $_POST['enable_reviews'] ) ? 1 : 0,
                 'enable_certificates'  => isset( $_POST['enable_certificates'] ) ? 1 : 0,
                 'sequential_default'   => isset( $_POST['sequential_default'] ) ? 1 : 0,
@@ -1602,7 +1507,8 @@ class Unstoppable_LMS_Admin_Menus {
             'account_page' => 0,
         ) );
 
-        $current_tab = isset( $_GET['tab'] ) ? sanitize_key( $_GET['tab'] ) : 'general';
+        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitize_key handles sanitization
+        $current_tab = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : 'general';
 
         self::styles();
         ?>

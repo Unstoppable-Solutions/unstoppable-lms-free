@@ -3,13 +3,12 @@
  * Plugin Name: Unstoppable LMS
  * Plugin URI: https://unstoppablesolutions.app/plugins/unstoppable-lms/
  * Description: A clean, reliable Learning Management System for WordPress. Create courses, track progress, and manage students — without the bloat. Upgrade to Pro for gradebook, discussions, cohorts, and more.
- * Version: 1.7.0
+ * Version: 1.7.1
  * Author: Unstoppable Solutions
  * Author URI: https://unstoppablesolutions.app
  * Text Domain: unstoppable-lms
  * Domain Path: /languages
- * Requires at least: 5.8
- * Tested up to: 6.8
+ * Requires at least: 6.1
  * Requires PHP: 7.4
  * License: GPL-2.0-or-later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -23,7 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 // Plugin version - update this with each release.
-define( 'UNSTOPPABLE_LMS_VERSION', '1.7.0' );
+define( 'UNSTOPPABLE_LMS_VERSION', '1.7.1' );
 
 // Plugin slug.
 define( 'UNSTOPPABLE_LMS_SLUG', 'unstoppable-lms' );
@@ -45,7 +44,7 @@ define( 'UNSTOPPABLE_LMS_PLUGIN_URL', $unstoppable_lms_url );
 define( 'UNSTOPPABLE_LMS_PLUGIN_BASENAME', $unstoppable_lms_basename );
 
 // Minimum requirements.
-define( 'UNSTOPPABLE_LMS_MIN_WP_VERSION', '5.8' );
+define( 'UNSTOPPABLE_LMS_MIN_WP_VERSION', '6.1' );
 define( 'UNSTOPPABLE_LMS_MIN_PHP_VERSION', '7.4' );
 
 /**
@@ -165,7 +164,6 @@ final class Unstoppable_LMS {
 
         // Initialize plugin.
         add_action( 'init', array( $this, 'init' ), 0 );
-        add_action( 'init', array( $this, 'load_textdomain' ) );
 
         // Register REST API routes.
         add_action( 'rest_api_init', array( $this, 'register_rest_routes' ) );
@@ -240,15 +238,6 @@ final class Unstoppable_LMS {
          * @since 1.0.0
          */
         do_action( 'unstoppable_lms_init' );
-    }
-
-    /**
-     * Load plugin textdomain.
-     *
-     * @since 1.0.0
-     */
-    public function load_textdomain() {
-        load_plugin_textdomain( 'unstoppable-lms', false, dirname( UNSTOPPABLE_LMS_PLUGIN_BASENAME ) . '/languages' );
     }
 
     /**

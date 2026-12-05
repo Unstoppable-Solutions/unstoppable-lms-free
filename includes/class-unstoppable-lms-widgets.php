@@ -25,8 +25,28 @@ class Unstoppable_LMS_Widgets {
      */
     public static function init() {
         add_action( 'wp_dashboard_setup', array( __CLASS__, 'add_dashboard_widgets' ) );
+        add_action( 'admin_enqueue_scripts', array( __CLASS__, 'enqueue_dashboard_styles' ) );
         add_shortcode( 'lms_my_courses', array( __CLASS__, 'my_courses_shortcode' ) );
         add_shortcode( 'lms_continue_learning', array( __CLASS__, 'continue_learning_shortcode' ) );
+    }
+
+    /**
+     * Enqueue dashboard widget styles.
+     *
+     * @since 1.7.0
+     * @param string $hook Current admin page.
+     */
+    public static function enqueue_dashboard_styles( $hook ) {
+        if ( 'index.php' !== $hook ) {
+            return;
+        }
+
+        wp_enqueue_style(
+            'unstoppable-lms-admin',
+            UNSTOPPABLE_LMS_PLUGIN_URL . 'assets/css/admin.css',
+            array(),
+            UNSTOPPABLE_LMS_VERSION
+        );
     }
 
     /**
@@ -67,12 +87,12 @@ class Unstoppable_LMS_Widgets {
         $total_lessons = wp_count_posts( 'lms_lesson' )->publish;
 
         $enrollments_table = $wpdb->prefix . 'lms_enrollments';
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name from wpdb prefix
         $total_enrollments = $wpdb->get_var( "SELECT COUNT(*) FROM {$enrollments_table} WHERE status = 'active'" );
         $total_enrollments = $total_enrollments ? intval( $total_enrollments ) : 0;
 
         $progress_table = $wpdb->prefix . 'lms_progress';
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name from wpdb prefix
         $completions = $wpdb->get_var(
             "SELECT COUNT(DISTINCT user_id, course_id) FROM {$progress_table} WHERE status = 'completed'"
         );
@@ -82,49 +102,6 @@ class Unstoppable_LMS_Widgets {
         $completion_rate = $total_enrollments > 0 ? round( ( $completions / $total_enrollments ) * 100, 1 ) : 0;
         ?>
         <div class="unstoppable-lms-stats-widget">
-            <style>
-                .unstoppable-lms-stats-widget .stat-grid {
-                    display: grid;
-                    grid-template-columns: repeat(2, 1fr);
-                    gap: 15px;
-                    margin-bottom: 15px;
-                }
-                .unstoppable-lms-stats-widget .stat-box {
-                    background: #f8f9fa;
-                    padding: 15px;
-                    border-radius: 8px;
-                    text-align: center;
-                }
-                .unstoppable-lms-stats-widget .stat-number {
-                    font-size: 28px;
-                    font-weight: bold;
-                    color: #1d2327;
-                    display: block;
-                }
-                .unstoppable-lms-stats-widget .stat-label {
-                    color: #646970;
-                    font-size: 12px;
-                    text-transform: uppercase;
-                }
-                .unstoppable-lms-stats-widget .quick-links {
-                    display: flex;
-                    gap: 10px;
-                    flex-wrap: wrap;
-                }
-                .unstoppable-lms-stats-widget .quick-links a {
-                    background: #f0b849;
-                    color: #000;
-                    padding: 8px 15px;
-                    border-radius: 4px;
-                    text-decoration: none;
-                    font-weight: 500;
-                    font-size: 13px;
-                }
-                .unstoppable-lms-stats-widget .quick-links a:hover {
-                    background: #d9a63d;
-                }
-            </style>
-
             <div class="stat-grid">
                 <div class="stat-box">
                     <span class="stat-number"><?php echo esc_html( $total_courses ); ?></span>
@@ -174,50 +151,6 @@ class Unstoppable_LMS_Widgets {
         }
         ?>
         <div class="unstoppable-lms-progress-widget">
-            <style>
-                .unstoppable-lms-progress-widget .course-item {
-                    padding: 12px 0;
-                    border-bottom: 1px solid #e0e0e0;
-                }
-                .unstoppable-lms-progress-widget .course-item:last-child {
-                    border-bottom: none;
-                }
-                .unstoppable-lms-progress-widget .course-title {
-                    font-weight: 600;
-                    margin-bottom: 8px;
-                }
-                .unstoppable-lms-progress-widget .progress-bar {
-                    background: #e0e0e0;
-                    height: 8px;
-                    border-radius: 4px;
-                    overflow: hidden;
-                    margin-bottom: 8px;
-                }
-                .unstoppable-lms-progress-widget .progress-fill {
-                    background: #f0b849;
-                    height: 100%;
-                    transition: width 0.3s ease;
-                }
-                .unstoppable-lms-progress-widget .progress-text {
-                    font-size: 12px;
-                    color: #646970;
-                }
-                .unstoppable-lms-progress-widget .continue-btn {
-                    display: inline-block;
-                    background: #f0b849;
-                    color: #000;
-                    padding: 6px 12px;
-                    border-radius: 4px;
-                    text-decoration: none;
-                    font-size: 12px;
-                    font-weight: 500;
-                    margin-top: 5px;
-                }
-                .unstoppable-lms-progress-widget .continue-btn:hover {
-                    background: #d9a63d;
-                }
-            </style>
-
             <?php foreach ( $courses as $course ) : ?>
                 <div class="course-item">
                     <div class="course-title"><?php echo esc_html( $course['title'] ); ?></div>

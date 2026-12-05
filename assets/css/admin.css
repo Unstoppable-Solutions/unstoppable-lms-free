@@ -1,7 +1,7 @@
 /**
- * Theme LMS Admin Styles
+ * Unstoppable LMS Admin Styles
  *
- * @package Theme_LMS
+ * @package Unstoppable_LMS
  * @since 1.0.0
  */
 
@@ -95,4 +95,560 @@
 
 .lms-material-item .download-icon {
     color: #646970;
+}
+
+/* ==========================================================================
+   Admin Menu Styling
+   ========================================================================== */
+
+/* Colored menu item in sidebar */
+#adminmenu .toplevel_page_unstoppable-lms .wp-menu-name {
+    color: #f0b849 !important;
+    font-weight: 600;
+}
+
+#adminmenu .toplevel_page_unstoppable-lms .wp-menu-image svg {
+    fill: #f0b849 !important;
+}
+
+#adminmenu .toplevel_page_unstoppable-lms .wp-menu-image img {
+    filter: brightness(0) saturate(100%) invert(61%) sepia(52%) saturate(501%) hue-rotate(115deg) brightness(95%) contrast(92%);
+}
+
+#adminmenu .toplevel_page_unstoppable-lms:hover .wp-menu-name,
+#adminmenu .toplevel_page_unstoppable-lms.current .wp-menu-name {
+    color: #fff !important;
+}
+
+#adminmenu .toplevel_page_unstoppable-lms:hover .wp-menu-image svg,
+#adminmenu .toplevel_page_unstoppable-lms.current .wp-menu-image svg {
+    fill: #fff !important;
+}
+
+/* Admin bar styling */
+#wpadminbar #wp-admin-bar-unstoppable-lms > .ab-item {
+    background: transparent !important;
+}
+
+#wpadminbar #wp-admin-bar-unstoppable-lms:hover > .ab-item {
+    background: rgba(0,0,0,0.1) !important;
+}
+
+/* ==========================================================================
+   Dashboard and Course Builder
+   ========================================================================== */
+
+.lms-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 16px;
+    margin: 20px 0;
+}
+
+.lms-stat {
+    background: #fff;
+    border: 1px solid #c3c4c7;
+    border-radius: 4px;
+    padding: 20px;
+    text-align: center;
+}
+
+.lms-stat b {
+    display: block;
+    font-size: 32px;
+    color: #1d2327;
+}
+
+.lms-stat span {
+    font-size: 13px;
+    color: #646970;
+}
+
+.lms-card {
+    background: #fff;
+    border: 1px solid #c3c4c7;
+    border-radius: 4px;
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+.lms-card h2 {
+    margin-top: 0;
+}
+
+.lms-status {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 3px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.lms-status--active,
+.lms-status--publish {
+    background: #d1fae5;
+    color: #065f46;
+}
+
+.lms-status--draft {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.lms-status--completed {
+    background: #dbeafe;
+    color: #1e40af;
+}
+
+.lms-tabs {
+    display: flex;
+    border-bottom: 1px solid #c3c4c7;
+    margin-bottom: 20px;
+}
+
+.lms-tab {
+    padding: 12px 20px;
+    text-decoration: none;
+    color: #646970;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+}
+
+.lms-tab:hover {
+    color: #2271b1;
+}
+
+.lms-tab.active {
+    color: #2271b1;
+    border-bottom-color: #2271b1;
+    font-weight: 600;
+}
+
+.lms-section {
+    background: #f9f9f9;
+    border: 1px solid #e0e0e0;
+    border-radius: 6px;
+    margin-bottom: 16px;
+}
+
+.lms-section-head {
+    padding: 12px 16px;
+    background: #f0f0f0;
+    border-radius: 6px 6px 0 0;
+    font-weight: 600;
+}
+
+.lms-section-body {
+    padding: 16px;
+    background: #fff;
+    border-radius: 0 0 6px 6px;
+}
+
+.lms-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    background: #fafafa;
+    border: 1px solid #e5e5e5;
+    border-radius: 4px;
+    margin-bottom: 8px;
+}
+
+.lms-item:last-child {
+    margin-bottom: 0;
+}
+
+.lms-item-info {
+    flex: 1;
+}
+
+.lms-item-info b {
+    display: block;
+}
+
+.lms-item-meta {
+    font-size: 12px;
+    color: #646970;
+}
+
+/* Modal styles */
+.lms-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 100000;
+    align-items: center;
+    justify-content: center;
+}
+
+.lms-modal.open {
+    display: flex;
+}
+
+.lms-modal-bg {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+}
+
+.lms-modal-box {
+    position: relative;
+    background: #fff;
+    border-radius: 8px;
+    width: 600px;
+    max-width: 90%;
+    max-height: 90vh;
+    overflow: auto;
+}
+
+.lms-modal-head {
+    display: flex;
+    justify-content: space-between;
+    padding: 16px 20px;
+    border-bottom: 1px solid #e0e0e0;
+}
+
+.lms-modal-head h3 {
+    margin: 0;
+}
+
+.lms-modal-close {
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+}
+
+.lms-modal-body {
+    padding: 20px;
+}
+
+.lms-modal-foot {
+    padding: 16px 20px;
+    border-top: 1px solid #e0e0e0;
+    text-align: right;
+}
+
+.lms-field {
+    margin-bottom: 16px;
+}
+
+.lms-field label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+
+.lms-field input[type=text],
+.lms-field input[type=url],
+.lms-field input[type=number],
+.lms-field textarea {
+    width: 100%;
+}
+
+.lms-types {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.lms-type {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px;
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    background: #fff;
+    cursor: pointer;
+}
+
+.lms-type:hover {
+    border-color: #2271b1;
+    background: #f0f6fc;
+}
+
+.lms-type .dashicons {
+    font-size: 32px;
+    width: 32px;
+    height: 32px;
+    color: #2271b1;
+    margin-bottom: 8px;
+}
+
+/* ==========================================================================
+   Gradebook Styles
+   ========================================================================== */
+
+.gradebook-filters {
+    display: flex;
+    gap: 15px;
+    align-items: center;
+    margin: 20px 0;
+    flex-wrap: wrap;
+}
+
+.gradebook-filters select {
+    min-width: 250px;
+}
+
+.gradebook-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.gradebook-table th,
+.gradebook-table td {
+    padding: 12px 15px;
+    text-align: left;
+    border-bottom: 1px solid #e0e0e0;
+}
+
+.gradebook-table th {
+    background: #f8f9fa;
+    font-weight: 600;
+    position: sticky;
+    top: 0;
+}
+
+.gradebook-table tr:hover {
+    background: #f5f5f5;
+}
+
+.gradebook-table .grade-cell {
+    text-align: center;
+    min-width: 80px;
+}
+
+.gradebook-table .student-cell {
+    min-width: 200px;
+}
+
+.gradebook-table .overall-cell {
+    background: #f0f7ff;
+    font-weight: 600;
+}
+
+.grade-display {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+}
+
+.grade-points {
+    font-size: 14px;
+    font-weight: 600;
+    color: #1d2327;
+}
+
+.grade-percent {
+    font-size: 12px;
+    color: #646970;
+}
+
+.grade-letter {
+    font-size: 11px;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-weight: 600;
+}
+
+.grade-a {
+    background: #d1fae5;
+    color: #065f46;
+}
+
+.grade-b {
+    background: #dbeafe;
+    color: #1e40af;
+}
+
+.grade-c {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.grade-d {
+    background: #fed7aa;
+    color: #9a3412;
+}
+
+.grade-f {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.grade-na {
+    background: #f3f4f6;
+    color: #6b7280;
+    font-style: italic;
+}
+
+.student-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    margin: 20px 0;
+}
+
+.summary-card {
+    background: #fff;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    padding: 20px;
+}
+
+.summary-card h3 {
+    margin: 0 0 15px 0;
+    font-size: 14px;
+    color: #646970;
+    text-transform: uppercase;
+}
+
+.summary-card .big-number {
+    font-size: 36px;
+    font-weight: 700;
+    color: #1d2327;
+}
+
+.summary-card .sub-text {
+    font-size: 14px;
+    color: #646970;
+    margin-top: 5px;
+}
+
+.grade-input-row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin: 10px 0;
+}
+
+.grade-input-row input[type="number"] {
+    width: 80px;
+}
+
+.grade-input-row .of-text {
+    color: #646970;
+}
+
+.manual-grade-form {
+    background: #f8f9fa;
+    padding: 20px;
+    border-radius: 8px;
+    margin: 20px 0;
+}
+
+.manual-grade-form h3 {
+    margin-top: 0;
+}
+
+.export-btn {
+    float: right;
+}
+
+/* ==========================================================================
+   Dashboard Widget Styles
+   ========================================================================== */
+
+/* Stats Widget */
+.unstoppable-lms-stats-widget .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+    margin-bottom: 15px;
+}
+
+.unstoppable-lms-stats-widget .stat-box {
+    background: #f8f9fa;
+    padding: 15px;
+    border-radius: 8px;
+    text-align: center;
+}
+
+.unstoppable-lms-stats-widget .stat-number {
+    font-size: 28px;
+    font-weight: bold;
+    color: #1d2327;
+    display: block;
+}
+
+.unstoppable-lms-stats-widget .stat-label {
+    color: #646970;
+    font-size: 12px;
+    text-transform: uppercase;
+}
+
+.unstoppable-lms-stats-widget .quick-links {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.unstoppable-lms-stats-widget .quick-links a {
+    background: #f0b849;
+    color: #000;
+    padding: 8px 15px;
+    border-radius: 4px;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 13px;
+}
+
+.unstoppable-lms-stats-widget .quick-links a:hover {
+    background: #d9a63d;
+}
+
+/* Progress Widget */
+.unstoppable-lms-progress-widget .course-item {
+    padding: 12px 0;
+    border-bottom: 1px solid #e0e0e0;
+}
+
+.unstoppable-lms-progress-widget .course-item:last-child {
+    border-bottom: none;
+}
+
+.unstoppable-lms-progress-widget .course-title {
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.unstoppable-lms-progress-widget .progress-bar {
+    background: #e0e0e0;
+    height: 8px;
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 8px;
+}
+
+.unstoppable-lms-progress-widget .progress-fill {
+    background: #f0b849;
+    height: 100%;
+    transition: width 0.3s ease;
+}
+
+.unstoppable-lms-progress-widget .progress-text {
+    font-size: 12px;
+    color: #646970;
+}
+
+.unstoppable-lms-progress-widget .continue-btn {
+    display: inline-block;
+    background: #f0b849;
+    color: #000;
+    padding: 6px 12px;
+    border-radius: 4px;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 500;
+    margin-top: 5px;
+}
+
+.unstoppable-lms-progress-widget .continue-btn:hover {
+    background: #d9a63d;
 }

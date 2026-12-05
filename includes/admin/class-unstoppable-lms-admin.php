@@ -107,55 +107,6 @@ class Unstoppable_LMS_Admin {
                 <?php esc_html_e( 'Add Files', 'unstoppable-lms' ); ?>
             </button>
         </div>
-
-        <script>
-        jQuery(function($) {
-            var frame;
-
-            $('#lms-add-attachment').on('click', function(e) {
-                e.preventDefault();
-                
-                if (frame) {
-                    frame.open();
-                    return;
-                }
-
-                frame = wp.media({
-                    title: '<?php esc_html_e( 'Select Files', 'unstoppable-lms' ); ?>',
-                    button: { text: '<?php esc_html_e( 'Add to Lesson', 'unstoppable-lms' ); ?>' },
-                    multiple: true
-                });
-
-                frame.on('select', function() {
-                    var selection = frame.state().get('selection');
-                    selection.each(function(attachment) {
-                        var att = attachment.toJSON();
-                        var existing = $('#lms-attachments-list').find('[data-id="'+att.id+'"]');
-                        if (existing.length) return;
-
-                        var isPdf = att.mime === 'application/pdf';
-                        var embedCheckbox = isPdf ? '<label style="font-size:12px;"><input type="checkbox" name="lms_embed_ids[]" value="'+att.id+'" checked> Embed</label>' : '';
-
-                        var html = '<div class="lms-attachment-row" data-id="'+att.id+'" style="display:flex;align-items:center;gap:10px;padding:8px;background:#f9f9f9;border:1px solid #ddd;border-radius:4px;margin-bottom:8px;">' +
-                            '<img src="'+att.icon+'" style="width:32px;height:32px;">' +
-                            '<span style="flex:1;">'+(att.title || att.filename)+'</span>' +
-                            embedCheckbox +
-                            '<button type="button" class="button button-small lms-remove-attachment" style="color:#b32d2e;">&times;</button>' +
-                            '<input type="hidden" name="lms_attachment_ids[]" value="'+att.id+'">' +
-                        '</div>';
-
-                        $('#lms-attachments-list').append(html);
-                    });
-                });
-
-                frame.open();
-            });
-
-            $(document).on('click', '.lms-remove-attachment', function() {
-                $(this).closest('.lms-attachment-row').remove();
-            });
-        });
-        </script>
         <?php
     }
 
@@ -332,6 +283,10 @@ class Unstoppable_LMS_Admin {
                 'apiUrl'    => rest_url( 'unstoppable-lms/v1/' ),
                 'nonce'     => wp_create_nonce( 'wp_rest' ),
                 'pluginUrl' => UNSTOPPABLE_LMS_PLUGIN_URL,
+                'i18n'      => array(
+                    'selectFiles'  => __( 'Select or Upload Files', 'unstoppable-lms' ),
+                    'addToLesson'  => __( 'Add to Lesson', 'unstoppable-lms' ),
+                ),
             ) );
         }
     }
