@@ -158,7 +158,7 @@ class Unstoppable_LMS_Templates {
                     // Meta info
                     $output .= '<span style="color:#666;font-size:13px;">';
                     if ( $duration ) {
-                        $output .= $duration . ' ' . esc_html__( 'min', 'unstoppable-lms' );
+                        $output .= esc_html( $duration ) . ' ' . esc_html__( 'min', 'unstoppable-lms' );
                     }
                     if ( $has_attachments ) {
                         $output .= ' <span class="dashicons dashicons-paperclip" style="font-size:14px;width:14px;height:14px;vertical-align:middle;"></span>';
@@ -533,8 +533,8 @@ class Unstoppable_LMS_Templates {
      * @return string CSS custom properties.
      */
     private static function get_css_variables(): string {
-        $primary   = Unstoppable_LMS_Settings::get( 'display.primary_color' ) ?: '#3B82F6';
-        $secondary = Unstoppable_LMS_Settings::get( 'display.secondary_color' ) ?: '#10B981';
+        $primary   = self::sanitize_hex_color( Unstoppable_LMS_Settings::get( 'display.primary_color' ) ) ?: '#3B82F6';
+        $secondary = self::sanitize_hex_color( Unstoppable_LMS_Settings::get( 'display.secondary_color' ) ) ?: '#10B981';
 
         return "
             :root {
@@ -546,6 +546,26 @@ class Unstoppable_LMS_Templates {
                 --lms-content-width: 800px;
             }
         ";
+    }
+
+    /**
+     * Sanitize a hex color value.
+     *
+     * @since 1.7.4
+     * @param mixed $color Color value to sanitize.
+     * @return string|false Sanitized hex color or false if invalid.
+     */
+    private static function sanitize_hex_color( $color ) {
+        if ( ! is_string( $color ) || empty( $color ) ) {
+            return false;
+        }
+
+        // Allow both 3/6 digit hex colors with or without #.
+        if ( preg_match( '/^#?([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$/', $color, $matches ) ) {
+            return '#' . $matches[1];
+        }
+
+        return false;
     }
 
     /**

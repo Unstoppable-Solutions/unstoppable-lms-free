@@ -378,6 +378,20 @@ class Unstoppable_LMS_Cache {
     }
 
     /**
+     * Placeholder IDs for AJAX loading.
+     *
+     * @var array
+     */
+    private static $placeholders = array();
+
+    /**
+     * Whether the footer script has been hooked.
+     *
+     * @var bool
+     */
+    private static $footer_hooked = false;
+
+    /**
      * Render a no-cache zone with AJAX fallback.
      *
      * For dynamic content that shouldn't be page-cached.
@@ -390,24 +404,19 @@ class Unstoppable_LMS_Cache {
         if ( self::is_page_cached() ) {
             // Return placeholder that JS will populate.
             $placeholder_id = 'lms_dynamic_' . wp_generate_uuid4();
+            $nonce          = wp_create_nonce( 'lms_fragment' );
 
-            add_action(
-                'wp_footer',
-                function () use ( $placeholder_id ) {
-                    ?>
-                    <script>
-                        document.addEventListener('DOMContentLoaded', function() {
-                            var el = document.getElementById('<?php echo esc_js( $placeholder_id ); ?>');
-                            if (el) {
-                                fetch('<?php echo esc_url( admin_url( 'admin-ajax.php' ) ); ?>?action=lms_fragment&id=<?php echo esc_js( $placeholder_id ); ?>&nonce=<?php echo esc_js( wp_create_nonce( 'lms_fragment' ) ); ?>')
-                                    .then(function(r) { return r.text(); })
-                                    .then(function(html) { el.innerHTML = html; });
-                            }
-                        });
-                    </script>
-                    <?php
-                }
+            // Store placeholder data for consolidated script output.
+            self::$placeholders[] = array(
+                'id'    => $placeholder_id,
+                'nonce' => $nonce,
             );
+
+            // Hook footer script only once.
+            if ( ! self::$footer_hooked ) {
+                add_action( 'wp_footer', array( __CLASS__, 'output_placeholder_script' ), 99 );
+                self::$footer_hooked = true;
+            }
 
             return '<div id="' . esc_attr( $placeholder_id ) . '" class="lms-loading">' . esc_html__( 'Loading...', 'unstoppable-lms' ) . '</div>';
         }
@@ -416,6 +425,39 @@ class Unstoppable_LMS_Cache {
         ob_start();
         $callback();
         return ob_get_clean();
+    }
+
+    /**
+     * Output consolidated script for all placeholders.
+     *
+     * @since 1.7.4
+     */
+    public static function output_placeholder_script(): void {
+        if ( empty( self::$placeholders ) ) {
+            return;
+        }
+
+        // Register a minimal script handle for the inline script.
+        wp_register_script( 'unstoppable-lms-cache-zones', false, array(), UNSTOPPABLE_LMS_VERSION, true );
+        wp_enqueue_script( 'unstoppable-lms-cache-zones' );
+        wp_localize_script( 'unstoppable-lms-cache-zones', 'unstoppableLmsCacheZones', array(
+            'ajaxUrl'      => admin_url( 'admin-ajax.php' ),
+            'placeholders' => self::$placeholders,
+        ) );
+        wp_add_inline_script(
+            'unstoppable-lms-cache-zones',
+            'document.addEventListener("DOMContentLoaded", function() {
+                if (typeof unstoppableLmsCacheZones === "undefined") return;
+                unstoppableLmsCacheZones.placeholders.forEach(function(p) {
+                    var el = document.getElementById(p.id);
+                    if (el) {
+                        fetch(unstoppableLmsCacheZones.ajaxUrl + "?action=lms_fragment&id=" + encodeURIComponent(p.id) + "&nonce=" + encodeURIComponent(p.nonce))
+                            .then(function(r) { return r.text(); })
+                            .then(function(html) { el.innerHTML = html; });
+                    }
+                });
+            });'
+        );
     }
 
     /**

@@ -38,7 +38,7 @@ class Unstoppable_LMS_Admin_Menus {
             'unstoppable-lms', 
             array( __CLASS__, 'render_dashboard' ), 
             $icon_svg, 
-            25 
+            56
         );
         add_submenu_page( 'unstoppable-lms', __( 'Dashboard', 'unstoppable-lms' ), __( 'Dashboard', 'unstoppable-lms' ), 'edit_lms_courses', 'unstoppable-lms', array( __CLASS__, 'render_dashboard' ) );
         add_submenu_page( 'unstoppable-lms', __( 'Courses', 'unstoppable-lms' ), __( 'Courses', 'unstoppable-lms' ), 'edit_lms_courses', 'unstoppable-lms-courses', array( __CLASS__, 'render_courses' ) );
@@ -1541,9 +1541,11 @@ class Unstoppable_LMS_Admin_Menus {
                 <a href="<?php echo esc_url( admin_url( 'admin.php?page=unstoppable-lms-settings&tab=pages' ) ); ?>" class="nav-tab <?php echo 'pages' === $current_tab ? 'nav-tab-active' : ''; ?>">
                     <?php esc_html_e( 'Pages', 'unstoppable-lms' ); ?>
                 </a>
+                <?php if ( class_exists( 'Unstoppable_LMS_License' ) ) : ?>
                 <a href="<?php echo esc_url( admin_url( 'admin.php?page=unstoppable-lms-settings&tab=license' ) ); ?>" class="nav-tab <?php echo 'license' === $current_tab ? 'nav-tab-active' : ''; ?>">
                     <?php esc_html_e( 'License', 'unstoppable-lms' ); ?>
                 </a>
+                <?php endif; ?>
                 <a href="<?php echo esc_url( admin_url( 'admin.php?page=unstoppable-lms-settings&tab=migration' ) ); ?>" class="nav-tab <?php echo 'migration' === $current_tab ? 'nav-tab-active' : ''; ?>">
                     <?php esc_html_e( 'Migration', 'unstoppable-lms' ); ?>
                 </a>
@@ -1728,7 +1730,7 @@ class Unstoppable_LMS_Admin_Menus {
                 </div>
                 <?php endif; ?>
 
-                <?php if ( 'license' === $current_tab ) : ?>
+                <?php if ( 'license' === $current_tab && class_exists( 'Unstoppable_LMS_License' ) ) : ?>
                 <div class="lms-card" style="margin-top:20px;">
                     <h2><?php esc_html_e( 'License Activation', 'unstoppable-lms' ); ?></h2>
                     <?php

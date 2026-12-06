@@ -317,9 +317,17 @@ class Unstoppable_LMS_REST_API {
         // Validate course exists
         $course = get_post( $course_id );
         if ( ! $course || 'lms_course' !== $course->post_type ) {
-            return new WP_REST_Response( 
-                array( 'success' => false, 'message' => __( 'Course not found.', 'unstoppable-lms' ) ), 
-                404 
+            return new WP_REST_Response(
+                array( 'success' => false, 'message' => __( 'Course not found.', 'unstoppable-lms' ) ),
+                404
+            );
+        }
+
+        // Only allow enrollment in published courses.
+        if ( 'publish' !== $course->post_status ) {
+            return new WP_REST_Response(
+                array( 'success' => false, 'message' => __( 'This course is not available for enrollment.', 'unstoppable-lms' ) ),
+                403
             );
         }
 
@@ -369,13 +377,21 @@ class Unstoppable_LMS_REST_API {
      */
     public function get_course_structure( WP_REST_Request $request ): WP_REST_Response {
         $course_id = $request->get_param( 'id' );
-        
+
         // Validate course exists
         $course = get_post( $course_id );
         if ( ! $course || 'lms_course' !== $course->post_type ) {
-            return new WP_REST_Response( 
-                array( 'error' => __( 'Course not found.', 'unstoppable-lms' ) ), 
-                404 
+            return new WP_REST_Response(
+                array( 'error' => __( 'Course not found.', 'unstoppable-lms' ) ),
+                404
+            );
+        }
+
+        // Only expose published courses to public endpoint (non-authenticated users).
+        if ( 'publish' !== $course->post_status && ! current_user_can( 'edit_lms_courses' ) ) {
+            return new WP_REST_Response(
+                array( 'error' => __( 'Course not found.', 'unstoppable-lms' ) ),
+                404
             );
         }
 

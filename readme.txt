@@ -3,7 +3,7 @@ Contributors: paramedic192
 Tags: lms, learning management system, courses, elearning, education
 Requires at least: 6.1
 Tested up to: 7.1
-Stable tag: 1.7.3
+Stable tag: 1.7.4
 Requires PHP: 7.4
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -18,7 +18,7 @@ A clean, reliable Learning Management System for WordPress. Create courses, trac
 
 * **One Menu, Everything** — No more hunting through scattered admin locations
 * **Actually Reliable** — Progress tracking that doesn't randomly disappear  
-* **Cache Friendly** — Works with performance plugins, not against them
+* **Cache Friendly** — Designed to work seamlessly with popular caching plugins
 * **Clean Code** — No bloat, fast performance, developer friendly
 
 = Free Features =
@@ -34,7 +34,7 @@ A clean, reliable Learning Management System for WordPress. Create courses, trac
 
 = Pro Features =
 
-Upgrade to [Unstoppable LMS Pro](https://unstoppablesolutions.app/PluginDetail?slug=unstoppable-lms) for just **$29.99/year** (compare to LearnDash at $199/year):
+Upgrade to [Unstoppable LMS Pro](https://unstoppablesolutions.app/PluginDetail?slug=unstoppable-lms) for just **$29.99/year**:
 
 * 🎓 **Advanced Gradebook** — Points (13/15), percentages (86.7%), letter grades (A+, B-, etc.), GPA calculation, CSV export
 * 💬 **Discussion Forums** — Per-lesson student discussions with threaded replies
@@ -49,7 +49,7 @@ Upgrade to [Unstoppable LMS Pro](https://unstoppablesolutions.app/PluginDetail?s
 * **Schools & Academies** — K-12, private schools, tutoring centers
 * **Course Creators** — Solopreneurs and educators selling courses
 * **Corporate Training** — Companies running internal training programs
-* **LearnDash Refugees** — Anyone frustrated with LearnDash's complexity
+* **Anyone** — Looking for a simple, reliable LMS solution
 
 == Installation ==
 
@@ -71,7 +71,7 @@ Absolutely. Your existing courses and data remain intact when you upgrade. Just 
 
 = Does it work with caching plugins? =
 
-Yes! Unstoppable LMS is built to work with caching, unlike other LMS plugins that have constant conflicts.
+Yes! Unstoppable LMS is designed to work seamlessly with popular caching plugins like WP Super Cache, W3 Total Cache, and LiteSpeed Cache.
 
 = Can I migrate from LearnDash? =
 
@@ -103,6 +103,16 @@ Yes. All data stays on your server. We don't send student data anywhere. The onl
 6. Pro Classes - Reuse courses for multiple terms
 
 == Changelog ==
+
+= 1.7.4 =
+* Fixed: Admin menu position moved to standard location (Guideline 11 compliance)
+* Fixed: License tab only shows when Pro is active (prevents fatal error)
+* Fixed: Inline scripts converted to wp_add_inline_script for proper loading
+* Fixed: CSS color values now properly validated before use
+* Fixed: Lesson duration properly escaped in curriculum display
+* Fixed: REST API course structure endpoint only exposes published courses
+* Fixed: Self-enrollment REST endpoint only allows published courses
+* Improved: Removed unfavorable comparisons from plugin description
 
 = 1.7.3 =
 * New: Unlimited courses — create as many courses as you need
@@ -168,6 +178,9 @@ Yes. All data stays on your server. We don't send student data anywhere. The onl
 * Initial release
 
 == Upgrade Notice ==
+
+= 1.7.4 =
+WordPress.org compliance update — fixes security and coding standards issues identified during plugin review.
 
 = 1.7.3 =
 Unlimited courses and lessons! No restrictions — create as much content as you need. Pro adds gradebook, discussions, cohorts, and other advanced features.

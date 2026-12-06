@@ -264,24 +264,28 @@ class Unstoppable_LMS_Student_Preview {
             '_wpnonce'    => wp_create_nonce( 'lms_preview_stop' ),
         ) );
 
-        ?>
-        <script>
-        (function() {
-            if (document.getElementById('lms-preview-bar')) return;
-            
-            var bar = document.createElement('div');
-            bar.id = 'lms-preview-bar';
-            bar.innerHTML = <?php echo wp_json_encode(
-                '<div style="position:fixed;top:0;left:0;right:0;z-index:999999;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:#fff;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif;font-size:14px;box-shadow:0 2px 10px rgba(0,0,0,0.2);">' .
-                    '<div style="display:flex;align-items:center;gap:10px;"><strong>' . esc_html__( 'Student Preview Mode', 'unstoppable-lms' ) . '</strong><span style="opacity:0.9;">— ' . esc_html__( 'Viewing as student', 'unstoppable-lms' ) . '</span></div>' .
-                    '<a href="' . esc_url( $exit_url ) . '" style="background:rgba(255,255,255,0.2);color:#fff;padding:8px 16px;border-radius:4px;text-decoration:none;font-weight:500;">' . esc_html__( 'Exit Preview', 'unstoppable-lms' ) . '</a>' .
-                '</div>'
-            ); ?>;
-            document.body.insertBefore(bar, document.body.firstChild);
-            document.body.style.paddingTop = '50px';
-        })();
-        </script>
-        <?php
+        $bar_html = '<div style="position:fixed;top:0;left:0;right:0;z-index:999999;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:#fff;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif;font-size:14px;box-shadow:0 2px 10px rgba(0,0,0,0.2);">' .
+            '<div style="display:flex;align-items:center;gap:10px;"><strong>' . esc_html__( 'Student Preview Mode', 'unstoppable-lms' ) . '</strong><span style="opacity:0.9;">— ' . esc_html__( 'Viewing as student', 'unstoppable-lms' ) . '</span></div>' .
+            '<a href="' . esc_url( $exit_url ) . '" style="background:rgba(255,255,255,0.2);color:#fff;padding:8px 16px;border-radius:4px;text-decoration:none;font-weight:500;">' . esc_html__( 'Exit Preview', 'unstoppable-lms' ) . '</a>' .
+        '</div>';
+
+        // Register a minimal script handle for the inline script.
+        wp_register_script( 'unstoppable-lms-preview-bar', false, array(), UNSTOPPABLE_LMS_VERSION, true );
+        wp_enqueue_script( 'unstoppable-lms-preview-bar' );
+        wp_localize_script( 'unstoppable-lms-preview-bar', 'unstoppableLmsPreview', array(
+            'barHtml' => $bar_html,
+        ) );
+        wp_add_inline_script(
+            'unstoppable-lms-preview-bar',
+            '(function() {
+                if (document.getElementById("lms-preview-bar")) return;
+                var bar = document.createElement("div");
+                bar.id = "lms-preview-bar";
+                bar.innerHTML = unstoppableLmsPreview.barHtml;
+                document.body.insertBefore(bar, document.body.firstChild);
+                document.body.style.paddingTop = "50px";
+            })();'
+        );
     }
 
     /**
