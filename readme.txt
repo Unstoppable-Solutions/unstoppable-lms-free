@@ -3,7 +3,7 @@ Contributors: paramedic192
 Tags: lms, learning management system, courses, elearning, education
 Requires at least: 6.1
 Tested up to: 7.1
-Stable tag: 1.7.4
+Stable tag: 1.7.5
 Requires PHP: 7.4
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -103,6 +103,9 @@ Yes. All data stays on your server. We don't send student data anywhere. The onl
 6. Pro Classes - Reuse courses for multiple terms
 
 == Changelog ==
+
+= 1.7.5 =
+* Improved: Pro version gets premium menu position (top of admin menu)
 
 = 1.7.4 =
 * Fixed: Admin menu position moved to standard location (Guideline 11 compliance)
