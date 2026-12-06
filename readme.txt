@@ -105,7 +105,7 @@ Yes. All data stays on your server. We don't send student data anywhere. The onl
 == Changelog ==
 
 = 1.7.5 =
-* Improved: Admin menu position is now configurable via add-ons
+* Added: `unstoppable_lms_menu_position` filter for customizing admin menu position
 
 = 1.7.4 =
 * Fixed: Admin menu position moved to standard location (Guideline 11 compliance)

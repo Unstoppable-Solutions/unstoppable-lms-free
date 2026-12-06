@@ -38,8 +38,13 @@ class Unstoppable_LMS_Admin_Menus {
             'unstoppable-lms',
             array( __CLASS__, 'render_dashboard' ),
             $icon_svg,
-            // Pro uses position 2 (top of menu), Free uses 56 for WP.org compliance.
-            ( defined( 'UNSTOPPABLE_LMS_PRO' ) && UNSTOPPABLE_LMS_PRO ) ? 2 : 56
+            /**
+             * Filters the admin menu position.
+             *
+             * @since 1.7.5
+             * @param int $position Menu position. Default 56 for WP.org compliance.
+             */
+            apply_filters( 'unstoppable_lms_menu_position', 56 )
         );
         add_submenu_page( 'unstoppable-lms', __( 'Dashboard', 'unstoppable-lms' ), __( 'Dashboard', 'unstoppable-lms' ), 'edit_lms_courses', 'unstoppable-lms', array( __CLASS__, 'render_dashboard' ) );
         add_submenu_page( 'unstoppable-lms', __( 'Courses', 'unstoppable-lms' ), __( 'Courses', 'unstoppable-lms' ), 'edit_lms_courses', 'unstoppable-lms-courses', array( __CLASS__, 'render_courses' ) );
