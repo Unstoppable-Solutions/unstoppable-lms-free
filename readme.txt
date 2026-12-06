@@ -105,7 +105,7 @@ Yes. All data stays on your server. We don't send student data anywhere. The onl
 == Changelog ==
 
 = 1.7.5 =
-* Improved: Pro version gets premium menu position (top of admin menu)
+* Improved: Admin menu position is now configurable via add-ons
 
 = 1.7.4 =
 * Fixed: Admin menu position moved to standard location (Guideline 11 compliance)
