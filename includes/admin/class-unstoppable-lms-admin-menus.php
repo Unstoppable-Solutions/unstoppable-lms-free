@@ -32,13 +32,14 @@ class Unstoppable_LMS_Admin_Menus {
         $icon_svg = 'data:image/svg+xml;base64,' . base64_encode( '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>' );
 
         add_menu_page( 
-            __( 'Unstoppable LMS', 'unstoppable-lms' ), 
-            __( 'Unstoppable LMS', 'unstoppable-lms' ), 
-            'edit_lms_courses', 
-            'unstoppable-lms', 
-            array( __CLASS__, 'render_dashboard' ), 
-            $icon_svg, 
-            56
+            __( 'Unstoppable LMS', 'unstoppable-lms' ),
+            __( 'Unstoppable LMS', 'unstoppable-lms' ),
+            'edit_lms_courses',
+            'unstoppable-lms',
+            array( __CLASS__, 'render_dashboard' ),
+            $icon_svg,
+            // Pro uses position 2 (top of menu), Free uses 56 for WP.org compliance.
+            ( defined( 'UNSTOPPABLE_LMS_PRO' ) && UNSTOPPABLE_LMS_PRO ) ? 2 : 56
         );
         add_submenu_page( 'unstoppable-lms', __( 'Dashboard', 'unstoppable-lms' ), __( 'Dashboard', 'unstoppable-lms' ), 'edit_lms_courses', 'unstoppable-lms', array( __CLASS__, 'render_dashboard' ) );
         add_submenu_page( 'unstoppable-lms', __( 'Courses', 'unstoppable-lms' ), __( 'Courses', 'unstoppable-lms' ), 'edit_lms_courses', 'unstoppable-lms-courses', array( __CLASS__, 'render_courses' ) );
