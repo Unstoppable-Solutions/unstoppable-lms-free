@@ -34,7 +34,7 @@ class Unstoppable_LMS_Admin_Menus {
         add_menu_page( 
             __( 'Unstoppable LMS', 'unstoppable-lms' ),
             __( 'Unstoppable LMS', 'unstoppable-lms' ),
-            'edit_lms_courses',
+            'edit_unstlms_courses',
             'unstoppable-lms',
             array( __CLASS__, 'render_dashboard' ),
             $icon_svg,
@@ -46,32 +46,19 @@ class Unstoppable_LMS_Admin_Menus {
              */
             apply_filters( 'unstoppable_lms_menu_position', 56 )
         );
-        add_submenu_page( 'unstoppable-lms', __( 'Dashboard', 'unstoppable-lms' ), __( 'Dashboard', 'unstoppable-lms' ), 'edit_lms_courses', 'unstoppable-lms', array( __CLASS__, 'render_dashboard' ) );
-        add_submenu_page( 'unstoppable-lms', __( 'Courses', 'unstoppable-lms' ), __( 'Courses', 'unstoppable-lms' ), 'edit_lms_courses', 'unstoppable-lms-courses', array( __CLASS__, 'render_courses' ) );
+        add_submenu_page( 'unstoppable-lms', __( 'Dashboard', 'unstoppable-lms' ), __( 'Dashboard', 'unstoppable-lms' ), 'edit_unstlms_courses', 'unstoppable-lms', array( __CLASS__, 'render_dashboard' ) );
+        add_submenu_page( 'unstoppable-lms', __( 'Courses', 'unstoppable-lms' ), __( 'Courses', 'unstoppable-lms' ), 'edit_unstlms_courses', 'unstoppable-lms-courses', array( __CLASS__, 'render_courses' ) );
         // Course Builder - hidden from menu, accessible via direct URL only
-        add_submenu_page( '', __( 'Course Builder', 'unstoppable-lms' ), __( 'Course Builder', 'unstoppable-lms' ), 'edit_lms_courses', 'unstoppable-lms-course-builder', array( __CLASS__, 'render_course_builder' ) );
-        add_submenu_page( 'unstoppable-lms', __( 'Students', 'unstoppable-lms' ), __( 'Students', 'unstoppable-lms' ), 'manage_lms_students', 'unstoppable-lms-students', array( __CLASS__, 'render_students' ) );
+        add_submenu_page( '', __( 'Course Builder', 'unstoppable-lms' ), __( 'Course Builder', 'unstoppable-lms' ), 'edit_unstlms_courses', 'unstoppable-lms-course-builder', array( __CLASS__, 'render_course_builder' ) );
+        add_submenu_page( 'unstoppable-lms', __( 'Students', 'unstoppable-lms' ), __( 'Students', 'unstoppable-lms' ), 'manage_unstlms_students', 'unstoppable-lms-students', array( __CLASS__, 'render_students' ) );
 
-        // Pro features - show real features if Pro is active, otherwise show upgrade page.
-        $is_pro = defined( 'UNSTOPPABLE_LMS_PRO' ) && UNSTOPPABLE_LMS_PRO;
-
-        if ( $is_pro ) {
-            // Pro is active - let Pro add its own menu items via hook.
+        // Pro features - let Pro add its own menu items via hook when active.
+        if ( defined( 'UNSTOPPABLE_LMS_PRO' ) && UNSTOPPABLE_LMS_PRO ) {
             do_action( 'unstoppable_lms_register_pro_menus' );
-        } else {
-            // Free only - show upgrade teasers.
-            add_submenu_page( 'unstoppable-lms', __( 'Gradebook', 'unstoppable-lms' ), __( 'Gradebook ⭐', 'unstoppable-lms' ), 'view_lms_reports', 'unstoppable-lms-gradebook', array( __CLASS__, 'render_pro_feature_gradebook' ) );
-            add_submenu_page( 'unstoppable-lms', __( 'Classes', 'unstoppable-lms' ), __( 'Classes ⭐', 'unstoppable-lms' ), 'edit_lms_courses', 'unstoppable-lms-cohorts', array( __CLASS__, 'render_pro_feature_cohorts' ) );
-            add_submenu_page( 'unstoppable-lms', __( 'Discussions', 'unstoppable-lms' ), __( 'Discussions ⭐', 'unstoppable-lms' ), 'edit_lms_courses', 'unstoppable-lms-discussions', array( __CLASS__, 'render_pro_feature_discussions' ) );
         }
 
-        add_submenu_page( 'unstoppable-lms', __( 'Reports', 'unstoppable-lms' ), __( 'Reports', 'unstoppable-lms' ), 'view_lms_reports', 'unstoppable-lms-reports', array( __CLASS__, 'render_reports' ) );
-        add_submenu_page( 'unstoppable-lms', __( 'Settings', 'unstoppable-lms' ), __( 'Settings', 'unstoppable-lms' ), 'manage_lms_settings', 'unstoppable-lms-settings', array( __CLASS__, 'render_settings' ) );
-
-        // Only show Upgrade to Pro if Pro is not active.
-        if ( ! $is_pro ) {
-            add_submenu_page( 'unstoppable-lms', __( 'Upgrade to Pro', 'unstoppable-lms' ), '<span style="color: #f0b849;">⭐ ' . __( 'Upgrade to Pro', 'unstoppable-lms' ) . '</span>', 'manage_lms_settings', 'unstoppable-lms-upgrade', array( __CLASS__, 'render_upgrade_page' ) );
-        }
+        add_submenu_page( 'unstoppable-lms', __( 'Reports', 'unstoppable-lms' ), __( 'Reports', 'unstoppable-lms' ), 'view_unstlms_reports', 'unstoppable-lms-reports', array( __CLASS__, 'render_reports' ) );
+        add_submenu_page( 'unstoppable-lms', __( 'Settings', 'unstoppable-lms' ), __( 'Settings', 'unstoppable-lms' ), 'manage_unstlms_settings', 'unstoppable-lms-settings', array( __CLASS__, 'render_settings' ) );
     }
 
     /**
@@ -80,7 +67,7 @@ class Unstoppable_LMS_Admin_Menus {
      * @param WP_Admin_Bar $admin_bar Admin bar instance.
      */
     public static function add_admin_bar_menu( $admin_bar ) {
-        if ( ! current_user_can( 'edit_lms_courses' ) ) {
+        if ( ! current_user_can( 'edit_unstlms_courses' ) ) {
             return;
         }
 
@@ -116,7 +103,7 @@ class Unstoppable_LMS_Admin_Menus {
             'href'   => admin_url( 'admin.php?page=unstoppable-lms-courses&action=new' ),
         ) );
 
-        if ( current_user_can( 'manage_lms_students' ) ) {
+        if ( current_user_can( 'manage_unstlms_students' ) ) {
             $admin_bar->add_node( array(
                 'id'     => 'unstoppable-lms-students',
                 'parent' => 'unstoppable-lms',
@@ -125,7 +112,7 @@ class Unstoppable_LMS_Admin_Menus {
             ) );
         }
 
-        if ( current_user_can( 'manage_lms_settings' ) ) {
+        if ( current_user_can( 'manage_unstlms_settings' ) ) {
             $admin_bar->add_node( array(
                 'id'     => 'unstoppable-lms-settings',
                 'parent' => 'unstoppable-lms',
@@ -150,7 +137,7 @@ class Unstoppable_LMS_Admin_Menus {
             if ( ! check_admin_referer( 'lms_create_course' ) ) {
                 wp_die( esc_html__( 'Security check failed.', 'unstoppable-lms' ) );
             }
-            if ( ! current_user_can( 'edit_lms_courses' ) ) {
+            if ( ! current_user_can( 'edit_unstlms_courses' ) ) {
                 wp_die( esc_html__( 'You do not have permission to create courses.', 'unstoppable-lms' ) );
             }
             
@@ -161,7 +148,7 @@ class Unstoppable_LMS_Admin_Menus {
             }
             
             $id = wp_insert_post( array( 
-                'post_type'   => 'lms_course', 
+                'post_type'   => 'unstlms_course', 
                 'post_title'  => $title, 
                 'post_status' => 'draft', 
                 'post_author' => get_current_user_id() 
@@ -179,7 +166,7 @@ class Unstoppable_LMS_Admin_Menus {
             if ( ! check_admin_referer( 'lms_course_builder' ) ) {
                 wp_die( esc_html__( 'Security check failed.', 'unstoppable-lms' ) );
             }
-            if ( ! current_user_can( 'edit_lms_lessons' ) ) {
+            if ( ! current_user_can( 'edit_unstlms_lessons' ) ) {
                 wp_die( esc_html__( 'You do not have permission to create lessons.', 'unstoppable-lms' ) );
             }
             self::handle_create_lesson();
@@ -190,7 +177,7 @@ class Unstoppable_LMS_Admin_Menus {
             if ( ! check_admin_referer( 'lms_course_builder' ) ) {
                 wp_die( esc_html__( 'Security check failed.', 'unstoppable-lms' ) );
             }
-            if ( ! current_user_can( 'edit_lms_quizzes' ) ) {
+            if ( ! current_user_can( 'edit_unstlms_quizzes' ) ) {
                 wp_die( esc_html__( 'You do not have permission to create quizzes.', 'unstoppable-lms' ) );
             }
             self::handle_create_quiz();
@@ -201,7 +188,7 @@ class Unstoppable_LMS_Admin_Menus {
             if ( ! check_admin_referer( 'lms_course_builder' ) ) {
                 wp_die( esc_html__( 'Security check failed.', 'unstoppable-lms' ) );
             }
-            if ( ! current_user_can( 'edit_lms_courses' ) ) {
+            if ( ! current_user_can( 'edit_unstlms_courses' ) ) {
                 wp_die( esc_html__( 'You do not have permission to edit courses.', 'unstoppable-lms' ) );
             }
             self::handle_add_section();
@@ -235,7 +222,7 @@ class Unstoppable_LMS_Admin_Menus {
             if ( ! check_admin_referer( 'lms_enroll_student' ) ) {
                 wp_die( esc_html__( 'Security check failed.', 'unstoppable-lms' ) );
             }
-            if ( ! current_user_can( 'manage_lms_students' ) ) {
+            if ( ! current_user_can( 'manage_unstlms_students' ) ) {
                 wp_die( esc_html__( 'You do not have permission to enroll students.', 'unstoppable-lms' ) );
             }
             
@@ -274,7 +261,7 @@ class Unstoppable_LMS_Admin_Menus {
         
         // Verify course exists
         $course = get_post( $course_id );
-        if ( ! $course || 'lms_course' !== $course->post_type ) {
+        if ( ! $course || 'unstlms_course' !== $course->post_type ) {
             Unstoppable_LMS_Admin_Notices::add_flash_notice( __( 'Course not found.', 'unstoppable-lms' ), 'error' );
             return;
         }
@@ -283,7 +270,7 @@ class Unstoppable_LMS_Admin_Menus {
         $lesson_content = isset( $_POST['lesson_content'] ) ? wp_kses_post( wp_unslash( $_POST['lesson_content'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing
 
         $lesson_id = wp_insert_post( array(
-            'post_type'    => 'lms_lesson',
+            'post_type'    => 'unstlms_lesson',
             'post_title'   => $title,
             'post_content' => $lesson_content,
             'post_status'  => 'publish',
@@ -383,7 +370,7 @@ class Unstoppable_LMS_Admin_Menus {
             return;
         }
         $quiz_id = wp_insert_post( array(
-            'post_type'   => 'lms_quiz',
+            'post_type'   => 'unstlms_quiz',
             'post_title'  => $title,
             'post_status' => 'publish',
             'post_author' => get_current_user_id(),
@@ -435,8 +422,8 @@ class Unstoppable_LMS_Admin_Menus {
 
     public static function render_dashboard() {
         global $wpdb;
-        $pub = wp_count_posts( 'lms_course' )->publish;
-        $draft = wp_count_posts( 'lms_course' )->draft;
+        $pub = wp_count_posts( 'unstlms_course' )->publish;
+        $draft = wp_count_posts( 'unstlms_course' )->draft;
         $tbl = $wpdb->prefix . 'lms_enrollments';
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom table check
         $has_tbl = $wpdb->get_var( $wpdb->prepare( "SHOW TABLES LIKE %s", $tbl ) ) === $tbl;
@@ -444,7 +431,7 @@ class Unstoppable_LMS_Admin_Menus {
         $enrolled = $has_tbl ? (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$tbl} WHERE status='active'" ) : 0;
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Custom LMS table, table name from wpdb prefix
         $done = $has_tbl ? (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$tbl} WHERE status='completed'" ) : 0;
-        $recent = get_posts( array( 'post_type' => 'lms_course', 'posts_per_page' => 5, 'post_status' => array( 'publish', 'draft' ), 'orderby' => 'modified', 'order' => 'DESC' ) );
+        $recent = get_posts( array( 'post_type' => 'unstlms_course', 'posts_per_page' => 5, 'post_status' => array( 'publish', 'draft' ), 'orderby' => 'modified', 'order' => 'DESC' ) );
         $ld = defined( 'LEARNDASH_VERSION' );
         $ld_c = $ld ? wp_count_posts( 'sfwd-courses' )->publish : 0;
         self::styles();
@@ -509,7 +496,7 @@ class Unstoppable_LMS_Admin_Menus {
     }
 
     public static function render_courses() {
-        $courses = get_posts( array( 'post_type' => 'lms_course', 'posts_per_page' => -1, 'post_status' => array( 'publish', 'draft' ), 'orderby' => 'title', 'order' => 'ASC' ) );
+        $courses = get_posts( array( 'post_type' => 'unstlms_course', 'posts_per_page' => -1, 'post_status' => array( 'publish', 'draft' ), 'orderby' => 'title', 'order' => 'ASC' ) );
         self::styles();
         ?>
         <div class="wrap">
@@ -573,7 +560,7 @@ class Unstoppable_LMS_Admin_Menus {
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only display, no data modification
         $cid = absint( $_GET['course_id'] ?? 0 );
         $course = get_post( $cid );
-        if ( ! $course || 'lms_course' !== $course->post_type ) {
+        if ( ! $course || 'unstlms_course' !== $course->post_type ) {
             echo '<div class="wrap"><h1>' . esc_html__( 'Course not found', 'unstoppable-lms' ) . '</h1></div>';
             return;
         }
@@ -944,7 +931,7 @@ class Unstoppable_LMS_Admin_Menus {
 
         // Handle CSV export.
         if ( isset( $_GET['export'] ) && 'csv' === $_GET['export'] && $course_id ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-            if ( ! current_user_can( 'view_lms_reports' ) ) {
+            if ( ! current_user_can( 'view_unstlms_reports' ) ) {
                 wp_die( esc_html__( 'Permission denied.', 'unstoppable-lms' ) );
             }
             
@@ -1011,7 +998,7 @@ class Unstoppable_LMS_Admin_Menus {
     private static function render_gradebook_tab( int $course_id, int $user_id ) {
         // Get all courses
         $courses = get_posts( array(
-            'post_type'      => 'lms_course',
+            'post_type'      => 'unstlms_course',
             'posts_per_page' => -1,
             'post_status'    => 'publish',
             'orderby'        => 'title',
@@ -1138,7 +1125,7 @@ class Unstoppable_LMS_Admin_Menus {
             if ( ! check_admin_referer( 'unstoppable_lms_manual_grade' ) ) {
                 wp_die( esc_html__( 'Security check failed.', 'unstoppable-lms' ) );
             }
-            if ( ! current_user_can( 'view_lms_reports' ) ) {
+            if ( ! current_user_can( 'view_unstlms_reports' ) ) {
                 wp_die( esc_html__( 'Permission denied.', 'unstoppable-lms' ) );
             }
 
@@ -1264,9 +1251,9 @@ class Unstoppable_LMS_Admin_Menus {
         $grades_table = $wpdb->prefix . 'lms_grades';
 
         // Get stats
-        $total_courses = wp_count_posts( 'lms_course' )->publish;
-        $total_lessons = wp_count_posts( 'lms_lesson' )->publish;
-        $total_quizzes = wp_count_posts( 'lms_quiz' )->publish;
+        $total_courses = wp_count_posts( 'unstlms_course' )->publish;
+        $total_lessons = wp_count_posts( 'unstlms_lesson' )->publish;
+        $total_quizzes = wp_count_posts( 'unstlms_quiz' )->publish;
 
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Custom LMS table, table name from wpdb prefix
         $total_enrollments = $wpdb->get_var( "SELECT COUNT(*) FROM {$enrollments_table} WHERE status = 'active'" );
@@ -1432,7 +1419,7 @@ class Unstoppable_LMS_Admin_Menus {
             if ( ! check_admin_referer( 'unstoppable_lms_settings' ) ) {
                 wp_die( esc_html__( 'Security check failed.', 'unstoppable-lms' ) );
             }
-            if ( ! current_user_can( 'manage_lms_settings' ) ) {
+            if ( ! current_user_can( 'manage_unstlms_settings' ) ) {
                 wp_die( esc_html__( 'You do not have permission to change settings.', 'unstoppable-lms' ) );
             }
 
@@ -1860,213 +1847,4 @@ class Unstoppable_LMS_Admin_Menus {
     /**
      * Render Pro feature page - Gradebook.
      */
-    public static function render_pro_feature_gradebook() {
-        self::render_pro_feature_page(
-            __( 'Advanced Gradebook', 'unstoppable-lms' ),
-            __( 'The gradebook schools actually need.', 'unstoppable-lms' ),
-            array(
-                __( 'Triple grade display: Points (13/15), Percentage (86.7%), Letter Grade (B+)', 'unstoppable-lms' ),
-                __( 'GPA calculation on 4.0 scale', 'unstoppable-lms' ),
-                __( 'Letter grades with +/- modifiers (A+, A, A-, B+, etc.)', 'unstoppable-lms' ),
-                __( 'Color-coded grade matrix — see entire class at a glance', 'unstoppable-lms' ),
-                __( 'Manual grade entry for exams, projects, participation', 'unstoppable-lms' ),
-                __( 'CSV export for report cards and records', 'unstoppable-lms' ),
-                __( 'Weighted averages across all assignments', 'unstoppable-lms' ),
-            ),
-            'dashicons-awards'
-        );
-    }
-
-    /**
-     * Render Pro feature page - Cohorts.
-     */
-    public static function render_pro_feature_cohorts() {
-        self::render_pro_feature_page(
-            __( 'Cohorts / Class Instances', 'unstoppable-lms' ),
-            __( 'The killer feature for real schools — reuse courses for multiple terms.', 'unstoppable-lms' ),
-            array(
-                __( 'Create "Fall 2025", "Spring 2026" — same curriculum, fresh students', 'unstoppable-lms' ),
-                __( 'Each cohort has separate enrollments, progress, grades, and discussions', 'unstoppable-lms' ),
-                __( 'Set start/end dates for each term', 'unstoppable-lms' ),
-                __( 'Assign different instructors per cohort', 'unstoppable-lms' ),
-                __( 'Max student limits per section', 'unstoppable-lms' ),
-                __( 'Duplicate cohorts for new school year with one click', 'unstoppable-lms' ),
-            ),
-            'dashicons-groups'
-        );
-    }
-
-    /**
-     * Render Pro feature page - Discussions.
-     */
-    public static function render_pro_feature_discussions() {
-        self::render_pro_feature_page(
-            __( 'Discussion Forums', 'unstoppable-lms' ),
-            __( 'Per-lesson discussion boards for student engagement.', 'unstoppable-lms' ),
-            array(
-                __( 'Students create topics and reply to each other', 'unstoppable-lms' ),
-                __( 'Threaded/nested replies for organized conversations', 'unstoppable-lms' ),
-                __( 'Instructors can pin important topics', 'unstoppable-lms' ),
-                __( 'Close discussions when needed', 'unstoppable-lms' ),
-                __( 'Enrollment-based access — only enrolled students can participate', 'unstoppable-lms' ),
-                __( 'Per-cohort discussions (with Cohorts feature)', 'unstoppable-lms' ),
-            ),
-            'dashicons-format-chat'
-        );
-    }
-
-    /**
-     * Render a Pro feature placeholder page.
-     *
-     * @param string $title       Feature title.
-     * @param string $description Feature description.
-     * @param array  $features    List of feature benefits.
-     * @param string $icon        Dashicon class.
-     */
-    private static function render_pro_feature_page( $title, $description, $features, $icon ) {
-        ?>
-        <div class="wrap">
-            <div style="max-width: 800px; margin: 40px auto; text-align: center;">
-                <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: #fff; padding: 60px 40px; border-radius: 12px; margin-bottom: 30px;">
-                    <span class="dashicons <?php echo esc_attr( $icon ); ?>" style="font-size: 60px; width: 60px; height: 60px; margin-bottom: 20px;"></span>
-                    <h1 style="color: #fff; font-size: 32px; margin: 0 0 10px;"><?php echo esc_html( $title ); ?></h1>
-                    <p style="font-size: 18px; opacity: 0.9; margin: 0;"><?php echo esc_html( $description ); ?></p>
-                </div>
-
-                <div style="background: #fff; padding: 40px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); text-align: left;">
-                    <h2 style="margin-top: 0;"><?php esc_html_e( 'What you get with Pro:', 'unstoppable-lms' ); ?></h2>
-                    <ul style="font-size: 16px; line-height: 2;">
-                        <?php foreach ( $features as $feature ) : ?>
-                            <li><span style="color: #46b450; margin-right: 8px;">✓</span> <?php echo esc_html( $feature ); ?></li>
-                        <?php endforeach; ?>
-                    </ul>
-
-                    <div style="text-align: center; margin-top: 30px; padding-top: 30px; border-top: 1px solid #eee;">
-                        <p style="font-size: 24px; font-weight: bold; color: #333; margin: 0 0 5px;">
-                            <?php esc_html_e( 'Just $29.99/year', 'unstoppable-lms' ); ?>
-                        </p>
-                        <p style="color: #666; margin: 0 0 20px;">
-                            <?php esc_html_e( 'That\'s less than $2.50/month for unlimited courses, gradebook, discussions, cohorts, and more.', 'unstoppable-lms' ); ?>
-                        </p>
-                        <a href="https://unstoppablesolutions.app/PluginDetail?slug=unstoppable-lms" target="_blank" class="button button-primary button-hero" style="font-size: 18px; padding: 12px 40px;">
-                            <?php esc_html_e( 'Upgrade to Pro', 'unstoppable-lms' ); ?>
-                        </a>
-                        <p style="margin-top: 15px; color: #999; font-size: 13px;">
-                            <?php esc_html_e( '30-day money-back guarantee', 'unstoppable-lms' ); ?>
-                        </p>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <?php
-    }
-
-    /**
-     * Render the upgrade to Pro page.
-     */
-    public static function render_upgrade_page() {
-        ?>
-        <div class="wrap">
-            <div style="max-width: 900px; margin: 20px auto;">
-                <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: #fff; padding: 50px 40px; border-radius: 12px; text-align: center; margin-bottom: 30px;">
-                    <h1 style="color: #fff; font-size: 36px; margin: 0 0 10px;">
-                        <?php esc_html_e( 'Upgrade to Unstoppable LMS Pro', 'unstoppable-lms' ); ?>
-                    </h1>
-                    <p style="font-size: 20px; opacity: 0.9; margin: 0 0 20px;">
-                        <?php esc_html_e( 'Unlock the full power of your LMS for just $29.99/year', 'unstoppable-lms' ); ?>
-                    </p>
-                    <p style="font-size: 16px; opacity: 0.8; margin: 0;">
-                        <?php esc_html_e( 'Compare to LearnDash at $199/year — save over 85%!', 'unstoppable-lms' ); ?>
-                    </p>
-                </div>
-
-                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin-bottom: 30px;">
-                    <!-- Gradebook Card -->
-                    <div style="background: #fff; padding: 30px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
-                        <span class="dashicons dashicons-awards" style="font-size: 40px; width: 40px; height: 40px; color: #667eea; margin-bottom: 15px;"></span>
-                        <h3 style="margin: 0 0 10px;"><?php esc_html_e( 'Advanced Gradebook', 'unstoppable-lms' ); ?></h3>
-                        <p style="color: #666; margin: 0;">
-                            <?php esc_html_e( 'Points, percentages, letter grades (A+, B-, etc.), GPA calculation, CSV export, and more.', 'unstoppable-lms' ); ?>
-                        </p>
-                    </div>
-
-                    <!-- Cohorts Card -->
-                    <div style="background: #fff; padding: 30px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
-                        <span class="dashicons dashicons-groups" style="font-size: 40px; width: 40px; height: 40px; color: #667eea; margin-bottom: 15px;"></span>
-                        <h3 style="margin: 0 0 10px;"><?php esc_html_e( 'Cohorts / Class Terms', 'unstoppable-lms' ); ?></h3>
-                        <p style="color: #666; margin: 0;">
-                            <?php esc_html_e( 'Reuse courses for multiple semesters with separate enrollments, grades, and discussions per term.', 'unstoppable-lms' ); ?>
-                        </p>
-                    </div>
-
-                    <!-- Discussions Card -->
-                    <div style="background: #fff; padding: 30px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
-                        <span class="dashicons dashicons-format-chat" style="font-size: 40px; width: 40px; height: 40px; color: #667eea; margin-bottom: 15px;"></span>
-                        <h3 style="margin: 0 0 10px;"><?php esc_html_e( 'Discussion Forums', 'unstoppable-lms' ); ?></h3>
-                        <p style="color: #666; margin: 0;">
-                            <?php esc_html_e( 'Per-lesson discussion boards where students can create topics and reply to each other.', 'unstoppable-lms' ); ?>
-                        </p>
-                    </div>
-
-                    <!-- Migration Card -->
-                    <div style="background: #fff; padding: 30px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
-                        <span class="dashicons dashicons-migrate" style="font-size: 40px; width: 40px; height: 40px; color: #667eea; margin-bottom: 15px;"></span>
-                        <h3 style="margin: 0 0 10px;"><?php esc_html_e( 'LearnDash Migration', 'unstoppable-lms' ); ?></h3>
-                        <p style="color: #666; margin: 0;">
-                            <?php esc_html_e( 'One-click migration of courses, lessons, students, and progress from LearnDash.', 'unstoppable-lms' ); ?>
-                        </p>
-                    </div>
-
-                    <!-- Unlimited Card -->
-                    <div style="background: #fff; padding: 30px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
-                        <span class="dashicons dashicons-infinity" style="font-size: 40px; width: 40px; height: 40px; color: #667eea; margin-bottom: 15px;"></span>
-                        <h3 style="margin: 0 0 10px;"><?php esc_html_e( 'Unlimited Everything', 'unstoppable-lms' ); ?></h3>
-                        <p style="color: #666; margin: 0;">
-                            <?php esc_html_e( 'Unlimited courses, unlimited lessons, unlimited students. No artificial limits.', 'unstoppable-lms' ); ?>
-                        </p>
-                    </div>
-
-                    <!-- Support Card -->
-                    <div style="background: #fff; padding: 30px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
-                        <span class="dashicons dashicons-sos" style="font-size: 40px; width: 40px; height: 40px; color: #667eea; margin-bottom: 15px;"></span>
-                        <h3 style="margin: 0 0 10px;"><?php esc_html_e( 'Priority Support', 'unstoppable-lms' ); ?></h3>
-                        <p style="color: #666; margin: 0;">
-                            <?php esc_html_e( 'Email support within 24 hours. Direct access to our development team.', 'unstoppable-lms' ); ?>
-                        </p>
-                    </div>
-                </div>
-
-                <!-- CTA Section -->
-                <div style="background: #fff; padding: 40px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); text-align: center;">
-                    <h2 style="margin: 0 0 10px; font-size: 28px;"><?php esc_html_e( 'Ready to unlock the full LMS?', 'unstoppable-lms' ); ?></h2>
-                    <p style="color: #666; font-size: 16px; margin: 0 0 25px;">
-                        <?php esc_html_e( 'Join hundreds of schools and course creators who chose Unstoppable LMS.', 'unstoppable-lms' ); ?>
-                    </p>
-                    
-                    <div style="background: #f8f9fa; padding: 25px; border-radius: 8px; display: inline-block; margin-bottom: 25px;">
-                        <span style="font-size: 48px; font-weight: bold; color: #333;">$29.99</span>
-                        <span style="color: #666; font-size: 18px;">/year</span>
-                        <p style="margin: 10px 0 0; color: #999; font-size: 14px;">
-                            <del>$199/year (LearnDash)</del> — <?php esc_html_e( 'Save 85%', 'unstoppable-lms' ); ?>
-                        </p>
-                    </div>
-
-                    <div>
-                        <a href="https://unstoppablesolutions.app/PluginDetail?slug=unstoppable-lms" target="_blank" class="button button-primary button-hero" style="font-size: 20px; padding: 15px 50px; background: #667eea; border-color: #667eea;">
-                            <?php esc_html_e( 'Get Pro Now', 'unstoppable-lms' ); ?>
-                        </a>
-                    </div>
-                    
-                    <p style="margin-top: 20px; color: #999;">
-                        <span class="dashicons dashicons-yes" style="color: #46b450;"></span> <?php esc_html_e( '30-day money-back guarantee', 'unstoppable-lms' ); ?>
-                        &nbsp;&nbsp;
-                        <span class="dashicons dashicons-yes" style="color: #46b450;"></span> <?php esc_html_e( 'Instant activation', 'unstoppable-lms' ); ?>
-                        &nbsp;&nbsp;
-                        <span class="dashicons dashicons-yes" style="color: #46b450;"></span> <?php esc_html_e( 'Cancel anytime', 'unstoppable-lms' ); ?>
-                    </p>
-                </div>
-            </div>
-        </div>
-        <?php
-    }
 }

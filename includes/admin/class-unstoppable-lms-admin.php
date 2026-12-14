@@ -38,7 +38,7 @@ class Unstoppable_LMS_Admin {
             'lms_lesson_materials',
             __( 'Lesson Materials', 'unstoppable-lms' ),
             array( __CLASS__, 'render_materials_meta_box' ),
-            'lms_lesson',
+            'unstlms_lesson',
             'normal',
             'high'
         );
@@ -47,7 +47,7 @@ class Unstoppable_LMS_Admin {
             'lms_lesson_settings',
             __( 'Lesson Settings', 'unstoppable-lms' ),
             array( __CLASS__, 'render_settings_meta_box' ),
-            'lms_lesson',
+            'unstlms_lesson',
             'side',
             'default'
         );

@@ -130,7 +130,7 @@ Best regards,
         $site_name   = get_bloginfo( 'name' );
         $course_url  = get_permalink( $course_id );
         $lessons     = get_posts( array(
-            'post_type'      => 'lms_lesson',
+            'post_type'      => 'unstlms_lesson',
             'posts_per_page' => -1,
             'post_status'    => 'publish',
             'meta_query'     => array(

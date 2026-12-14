@@ -25,7 +25,7 @@ class Unstoppable_LMS_Lesson {
      */
     public static function get( int $lesson_id ): ?WP_Post {
         $lesson = get_post( $lesson_id );
-        if ( ! $lesson || 'lms_lesson' !== $lesson->post_type ) {
+        if ( ! $lesson || 'unstlms_lesson' !== $lesson->post_type ) {
             return null;
         }
         return $lesson;

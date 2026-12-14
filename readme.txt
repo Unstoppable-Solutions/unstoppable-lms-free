@@ -2,8 +2,8 @@
 Contributors: paramedic192
 Tags: lms, learning management system, courses, elearning, education
 Requires at least: 6.1
-Tested up to: 7.1
-Stable tag: 1.7.5
+Tested up to: 7.2
+Stable tag: 1.8.0
 Requires PHP: 7.4
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -103,6 +103,15 @@ Yes. All data stays on your server. We don't send student data anywhere. The onl
 6. Pro Classes - Reuse courses for multiple terms
 
 == Changelog ==
+
+= 1.8.0 =
+* Changed: Post types renamed from `lms_*` to `unstlms_*` for WordPress.org compliance (automatic migration included)
+* Changed: Shortcodes renamed from `lms_*` to `unstlms_*` (old names still work for backwards compatibility)
+* Security: REST API complete endpoint now verifies enrollment before allowing completion
+* Security: REST API complete endpoint only allows published items
+* Security: Quiz completion removed from generic complete endpoint (requires proper quiz submission)
+* Security: Course structure endpoint now only includes published lessons, topics, and quizzes
+* Added: Database migration system for seamless upgrades
 
 = 1.7.5 =
 * Added: `unstoppable_lms_menu_position` filter for customizing admin menu position

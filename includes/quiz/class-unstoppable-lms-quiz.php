@@ -25,7 +25,7 @@ class Unstoppable_LMS_Quiz {
      */
     public static function get( int $quiz_id ): ?WP_Post {
         $quiz = get_post( $quiz_id );
-        if ( ! $quiz || 'lms_quiz' !== $quiz->post_type ) {
+        if ( ! $quiz || 'unstlms_quiz' !== $quiz->post_type ) {
             return null;
         }
         return $quiz;

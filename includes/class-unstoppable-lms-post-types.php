@@ -36,7 +36,7 @@ class Unstoppable_LMS_Post_Types {
     public static function register_post_types() {
         // Course post type.
         register_post_type(
-            'lms_course',
+            'unstlms_course',
             array(
                 'labels'              => array(
                     'name'                  => _x( 'Courses', 'Post type general name', 'unstoppable-lms' ),
@@ -65,7 +65,7 @@ class Unstoppable_LMS_Post_Types {
                 'show_in_menu'        => false, // We'll add to our custom menu.
                 'query_var'           => true,
                 'rewrite'             => array( 'slug' => 'courses', 'with_front' => false ),
-                'capability_type'     => array( 'lms_course', 'lms_courses' ),
+                'capability_type'     => array( 'unstlms_course', 'unstlms_courses' ),
                 'map_meta_cap'        => true,
                 'has_archive'         => true,
                 'hierarchical'        => false,
@@ -78,7 +78,7 @@ class Unstoppable_LMS_Post_Types {
 
         // Lesson post type.
         register_post_type(
-            'lms_lesson',
+            'unstlms_lesson',
             array(
                 'labels'              => array(
                     'name'                  => _x( 'Lessons', 'Post type general name', 'unstoppable-lms' ),
@@ -100,7 +100,7 @@ class Unstoppable_LMS_Post_Types {
                 'show_in_menu'        => false,
                 'query_var'           => true,
                 'rewrite'             => array( 'slug' => 'lessons', 'with_front' => false ),
-                'capability_type'     => array( 'lms_lesson', 'lms_lessons' ),
+                'capability_type'     => array( 'unstlms_lesson', 'unstlms_lessons' ),
                 'map_meta_cap'        => true,
                 'has_archive'         => false,
                 'hierarchical'        => false,
@@ -112,7 +112,7 @@ class Unstoppable_LMS_Post_Types {
 
         // Topic post type (sub-lessons).
         register_post_type(
-            'lms_topic',
+            'unstlms_topic',
             array(
                 'labels'              => array(
                     'name'                  => _x( 'Topics', 'Post type general name', 'unstoppable-lms' ),
@@ -134,7 +134,7 @@ class Unstoppable_LMS_Post_Types {
                 'show_in_menu'        => false,
                 'query_var'           => true,
                 'rewrite'             => array( 'slug' => 'topics', 'with_front' => false ),
-                'capability_type'     => array( 'lms_topic', 'lms_topics' ),
+                'capability_type'     => array( 'unstlms_topic', 'unstlms_topics' ),
                 'map_meta_cap'        => true,
                 'has_archive'         => false,
                 'hierarchical'        => false,
@@ -146,7 +146,7 @@ class Unstoppable_LMS_Post_Types {
 
         // Quiz post type.
         register_post_type(
-            'lms_quiz',
+            'unstlms_quiz',
             array(
                 'labels'              => array(
                     'name'                  => _x( 'Quizzes', 'Post type general name', 'unstoppable-lms' ),
@@ -168,7 +168,7 @@ class Unstoppable_LMS_Post_Types {
                 'show_in_menu'        => false,
                 'query_var'           => true,
                 'rewrite'             => array( 'slug' => 'quizzes', 'with_front' => false ),
-                'capability_type'     => array( 'lms_quiz', 'lms_quizzes' ),
+                'capability_type'     => array( 'unstlms_quiz', 'unstlms_quizzes' ),
                 'map_meta_cap'        => true,
                 'has_archive'         => false,
                 'hierarchical'        => false,
@@ -180,7 +180,7 @@ class Unstoppable_LMS_Post_Types {
 
         // Certificate post type.
         register_post_type(
-            'lms_certificate',
+            'unstlms_certificate',
             array(
                 'labels'              => array(
                     'name'                  => _x( 'Certificates', 'Post type general name', 'unstoppable-lms' ),
@@ -220,8 +220,8 @@ class Unstoppable_LMS_Post_Types {
     public static function register_taxonomies() {
         // Course category.
         register_taxonomy(
-            'lms_course_category',
-            'lms_course',
+            'unstlms_course_cat',
+            'unstlms_course',
             array(
                 'labels'            => array(
                     'name'              => _x( 'Course Categories', 'taxonomy general name', 'unstoppable-lms' ),
@@ -248,8 +248,8 @@ class Unstoppable_LMS_Post_Types {
 
         // Course tags.
         register_taxonomy(
-            'lms_course_tag',
-            'lms_course',
+            'unstlms_course_tag',
+            'unstlms_course',
             array(
                 'labels'            => array(
                     'name'              => _x( 'Course Tags', 'taxonomy general name', 'unstoppable-lms' ),
@@ -274,8 +274,8 @@ class Unstoppable_LMS_Post_Types {
 
         // Difficulty level.
         register_taxonomy(
-            'lms_difficulty',
-            'lms_course',
+            'unstlms_difficulty',
+            'unstlms_course',
             array(
                 'labels'            => array(
                     'name'              => _x( 'Difficulty Levels', 'taxonomy general name', 'unstoppable-lms' ),
@@ -307,11 +307,11 @@ class Unstoppable_LMS_Post_Types {
      */
     public static function get_post_types() {
         return array(
-            'lms_course',
-            'lms_lesson',
-            'lms_topic',
-            'lms_quiz',
-            'lms_certificate',
+            'unstlms_course',
+            'unstlms_lesson',
+            'unstlms_topic',
+            'unstlms_quiz',
+            'unstlms_certificate',
         );
     }
 
@@ -323,9 +323,9 @@ class Unstoppable_LMS_Post_Types {
      */
     public static function get_taxonomies() {
         return array(
-            'lms_course_category',
-            'lms_course_tag',
-            'lms_difficulty',
+            'unstlms_course_cat',
+            'unstlms_course_tag',
+            'unstlms_difficulty',
         );
     }
 }

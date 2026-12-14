@@ -249,20 +249,20 @@ class Unstoppable_LMS_Install {
             __( 'LMS Instructor', 'unstoppable-lms' ),
             array(
                 'read'                   => true,
-                'edit_lms_courses'       => true,
-                'edit_published_lms_courses' => true,
-                'publish_lms_courses'    => true,
-                'delete_lms_courses'     => true,
-                'edit_lms_lessons'       => true,
-                'edit_published_lms_lessons' => true,
-                'publish_lms_lessons'    => true,
-                'delete_lms_lessons'     => true,
-                'edit_lms_quizzes'       => true,
-                'edit_published_lms_quizzes' => true,
-                'publish_lms_quizzes'    => true,
-                'delete_lms_quizzes'     => true,
-                'manage_lms_students'    => true,
-                'view_lms_reports'       => true,
+                'edit_unstlms_courses'       => true,
+                'edit_published_unstlms_courses' => true,
+                'publish_unstlms_courses'    => true,
+                'delete_unstlms_courses'     => true,
+                'edit_unstlms_lessons'       => true,
+                'edit_published_unstlms_lessons' => true,
+                'publish_unstlms_lessons'    => true,
+                'delete_unstlms_lessons'     => true,
+                'edit_unstlms_quizzes'       => true,
+                'edit_published_unstlms_quizzes' => true,
+                'publish_unstlms_quizzes'    => true,
+                'delete_unstlms_quizzes'     => true,
+                'manage_unstlms_students'    => true,
+                'view_unstlms_reports'       => true,
             )
         );
 
@@ -270,27 +270,27 @@ class Unstoppable_LMS_Install {
         $admin_role = get_role( 'administrator' );
         if ( $admin_role ) {
             $admin_role->add_cap( 'manage_lms' );
-            $admin_role->add_cap( 'edit_lms_courses' );
-            $admin_role->add_cap( 'edit_others_lms_courses' );
-            $admin_role->add_cap( 'edit_published_lms_courses' );
-            $admin_role->add_cap( 'publish_lms_courses' );
-            $admin_role->add_cap( 'delete_lms_courses' );
-            $admin_role->add_cap( 'delete_others_lms_courses' );
-            $admin_role->add_cap( 'edit_lms_lessons' );
-            $admin_role->add_cap( 'edit_others_lms_lessons' );
-            $admin_role->add_cap( 'edit_published_lms_lessons' );
-            $admin_role->add_cap( 'publish_lms_lessons' );
-            $admin_role->add_cap( 'delete_lms_lessons' );
-            $admin_role->add_cap( 'delete_others_lms_lessons' );
-            $admin_role->add_cap( 'edit_lms_quizzes' );
-            $admin_role->add_cap( 'edit_others_lms_quizzes' );
-            $admin_role->add_cap( 'edit_published_lms_quizzes' );
-            $admin_role->add_cap( 'publish_lms_quizzes' );
-            $admin_role->add_cap( 'delete_lms_quizzes' );
-            $admin_role->add_cap( 'delete_others_lms_quizzes' );
-            $admin_role->add_cap( 'manage_lms_students' );
-            $admin_role->add_cap( 'view_lms_reports' );
-            $admin_role->add_cap( 'manage_lms_settings' );
+            $admin_role->add_cap( 'edit_unstlms_courses' );
+            $admin_role->add_cap( 'edit_others_unstlms_courses' );
+            $admin_role->add_cap( 'edit_published_unstlms_courses' );
+            $admin_role->add_cap( 'publish_unstlms_courses' );
+            $admin_role->add_cap( 'delete_unstlms_courses' );
+            $admin_role->add_cap( 'delete_others_unstlms_courses' );
+            $admin_role->add_cap( 'edit_unstlms_lessons' );
+            $admin_role->add_cap( 'edit_others_unstlms_lessons' );
+            $admin_role->add_cap( 'edit_published_unstlms_lessons' );
+            $admin_role->add_cap( 'publish_unstlms_lessons' );
+            $admin_role->add_cap( 'delete_unstlms_lessons' );
+            $admin_role->add_cap( 'delete_others_unstlms_lessons' );
+            $admin_role->add_cap( 'edit_unstlms_quizzes' );
+            $admin_role->add_cap( 'edit_others_unstlms_quizzes' );
+            $admin_role->add_cap( 'edit_published_unstlms_quizzes' );
+            $admin_role->add_cap( 'publish_unstlms_quizzes' );
+            $admin_role->add_cap( 'delete_unstlms_quizzes' );
+            $admin_role->add_cap( 'delete_others_unstlms_quizzes' );
+            $admin_role->add_cap( 'manage_unstlms_students' );
+            $admin_role->add_cap( 'view_unstlms_reports' );
+            $admin_role->add_cap( 'manage_unstlms_settings' );
         }
     }
 

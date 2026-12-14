@@ -50,7 +50,7 @@ class Unstoppable_LMS_Student_Preview {
      * @return bool
      */
     public static function can_preview() {
-        return current_user_can( 'edit_lms_courses' );
+        return current_user_can( 'edit_unstlms_courses' );
     }
 
     /**
@@ -154,7 +154,7 @@ class Unstoppable_LMS_Student_Preview {
      * @param WP_Post $post Current post.
      */
     public static function add_preview_button( $post ) {
-        if ( ! $post || $post->post_type !== 'lms_course' ) {
+        if ( ! $post || $post->post_type !== 'unstlms_course' ) {
             return;
         }
 
@@ -319,12 +319,12 @@ class Unstoppable_LMS_Student_Preview {
 
         // In preview mode, remove LMS admin caps so UI shows student view.
         $admin_caps = array(
-            'edit_lms_courses',
-            'delete_lms_courses',
-            'edit_others_lms_courses',
-            'manage_lms_settings',
-            'view_lms_reports',
-            'manage_lms_students',
+            'edit_unstlms_courses',
+            'delete_unstlms_courses',
+            'edit_others_unstlms_courses',
+            'manage_unstlms_settings',
+            'view_unstlms_reports',
+            'manage_unstlms_students',
         );
 
         foreach ( $admin_caps as $cap ) {

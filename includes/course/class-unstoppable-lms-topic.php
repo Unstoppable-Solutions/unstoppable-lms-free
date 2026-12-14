@@ -25,7 +25,7 @@ class Unstoppable_LMS_Topic {
      */
     public static function get( int $topic_id ): ?WP_Post {
         $topic = get_post( $topic_id );
-        if ( ! $topic || 'lms_topic' !== $topic->post_type ) {
+        if ( ! $topic || 'unstlms_topic' !== $topic->post_type ) {
             return null;
         }
         return $topic;

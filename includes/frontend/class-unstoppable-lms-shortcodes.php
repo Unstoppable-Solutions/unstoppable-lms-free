@@ -22,7 +22,13 @@ class Unstoppable_LMS_Shortcodes {
      * @since 1.0.0
      */
     public static function init() {
-        add_shortcode( 'lms_courses', array( __CLASS__, 'courses' ) );
+        // New shortcode names with proper prefix.
+        add_shortcode( 'unstlms_courses', array( __CLASS__, 'courses' ) );
+        add_shortcode( 'unstlms_my_courses', array( __CLASS__, 'my_courses' ) );
+        add_shortcode( 'unstlms_course_progress', array( __CLASS__, 'course_progress' ) );
+        add_shortcode( 'unstlms_lesson_materials', array( __CLASS__, 'lesson_materials' ) );
+
+        // Backwards compatibility aliases for existing content.
         add_shortcode( 'lms_my_courses', array( __CLASS__, 'my_courses' ) );
         add_shortcode( 'lms_course_progress', array( __CLASS__, 'course_progress' ) );
         add_shortcode( 'lms_lesson_materials', array( __CLASS__, 'lesson_materials' ) );
@@ -43,7 +49,7 @@ class Unstoppable_LMS_Shortcodes {
         ), $atts );
 
         $args = array(
-            'post_type'      => 'lms_course',
+            'post_type'      => 'unstlms_course',
             'posts_per_page' => (int) $atts['limit'],
             'post_status'    => 'publish',
         );
@@ -51,7 +57,7 @@ class Unstoppable_LMS_Shortcodes {
         if ( $atts['category'] ) {
             $args['tax_query'] = array(
                 array(
-                    'taxonomy' => 'lms_course_category',
+                    'taxonomy' => 'unstlms_course_cat',
                     'field'    => 'slug',
                     'terms'    => $atts['category'],
                 ),
@@ -201,7 +207,7 @@ class Unstoppable_LMS_Shortcodes {
         $lesson_id = (int) $atts['id'];
 
         // If no ID provided, try to get current post
-        if ( ! $lesson_id && is_singular( 'lms_lesson' ) ) {
+        if ( ! $lesson_id && is_singular( 'unstlms_lesson' ) ) {
             $lesson_id = get_the_ID();
         }
 

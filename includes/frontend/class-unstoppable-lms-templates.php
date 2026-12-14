@@ -38,12 +38,12 @@ class Unstoppable_LMS_Templates {
      */
     public static function append_lesson_content( string $content ): string {
         // Handle course pages
-        if ( is_singular( 'lms_course' ) ) {
+        if ( is_singular( 'unstlms_course' ) ) {
             return self::append_course_content( $content );
         }
 
         // Handle lesson pages
-        if ( ! is_singular( 'lms_lesson' ) ) {
+        if ( ! is_singular( 'unstlms_lesson' ) ) {
             return $content;
         }
 
@@ -466,7 +466,7 @@ class Unstoppable_LMS_Templates {
             return true;
         }
 
-        if ( is_post_type_archive( 'lms_course' ) ) {
+        if ( is_post_type_archive( 'unstlms_course' ) ) {
             return true;
         }
 
@@ -480,12 +480,12 @@ class Unstoppable_LMS_Templates {
      * @return int|null Course ID or null.
      */
     public static function get_current_course_id(): ?int {
-        if ( is_singular( 'lms_course' ) ) {
+        if ( is_singular( 'unstlms_course' ) ) {
             $id = get_the_ID();
             return $id ? (int) $id : null;
         }
 
-        if ( is_singular( array( 'lms_lesson', 'lms_topic', 'lms_quiz' ) ) ) {
+        if ( is_singular( array( 'unstlms_lesson', 'unstlms_topic', 'unstlms_quiz' ) ) ) {
             $post_id = get_the_ID();
             if ( ! $post_id ) {
                 return null;

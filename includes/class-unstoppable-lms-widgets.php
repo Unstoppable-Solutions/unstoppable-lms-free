@@ -26,6 +26,10 @@ class Unstoppable_LMS_Widgets {
     public static function init() {
         add_action( 'wp_dashboard_setup', array( __CLASS__, 'add_dashboard_widgets' ) );
         add_action( 'admin_enqueue_scripts', array( __CLASS__, 'enqueue_dashboard_styles' ) );
+        // New shortcode names with proper prefix.
+        add_shortcode( 'unstlms_my_courses', array( __CLASS__, 'my_courses_shortcode' ) );
+        add_shortcode( 'unstlms_continue_learning', array( __CLASS__, 'continue_learning_shortcode' ) );
+        // Backwards compatibility aliases.
         add_shortcode( 'lms_my_courses', array( __CLASS__, 'my_courses_shortcode' ) );
         add_shortcode( 'lms_continue_learning', array( __CLASS__, 'continue_learning_shortcode' ) );
     }
@@ -56,7 +60,7 @@ class Unstoppable_LMS_Widgets {
      */
     public static function add_dashboard_widgets() {
         // Admin stats widget.
-        if ( current_user_can( 'edit_lms_courses' ) ) {
+        if ( current_user_can( 'edit_unstlms_courses' ) ) {
             wp_add_dashboard_widget(
                 'unstoppable_lms_stats',
                 __( '📚 Unstoppable LMS Overview', 'unstoppable-lms' ),
@@ -65,7 +69,7 @@ class Unstoppable_LMS_Widgets {
         }
 
         // Student progress widget.
-        if ( is_user_logged_in() && ! current_user_can( 'edit_lms_courses' ) ) {
+        if ( is_user_logged_in() && ! current_user_can( 'edit_unstlms_courses' ) ) {
             wp_add_dashboard_widget(
                 'unstoppable_lms_my_progress',
                 __( '📖 My Learning Progress', 'unstoppable-lms' ),
@@ -83,8 +87,8 @@ class Unstoppable_LMS_Widgets {
         global $wpdb;
 
         // Get quick stats.
-        $total_courses = wp_count_posts( 'lms_course' )->publish;
-        $total_lessons = wp_count_posts( 'lms_lesson' )->publish;
+        $total_courses = wp_count_posts( 'unstlms_course' )->publish;
+        $total_lessons = wp_count_posts( 'unstlms_lesson' )->publish;
 
         $enrollments_table = $wpdb->prefix . 'lms_enrollments';
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Table name from wpdb prefix
@@ -217,7 +221,7 @@ class Unstoppable_LMS_Widgets {
 
             // Get lessons for this course.
             $lessons = get_posts( array(
-                'post_type'      => 'lms_lesson',
+                'post_type'      => 'unstlms_lesson',
                 'posts_per_page' => -1,
                 'post_status'    => 'publish',
                 'meta_query'     => array(

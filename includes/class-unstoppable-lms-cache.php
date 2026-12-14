@@ -156,7 +156,7 @@ class Unstoppable_LMS_Cache {
         }
 
         $quiz = get_post( $quiz_id );
-        if ( ! $quiz || 'lms_quiz' !== $quiz->post_type ) {
+        if ( ! $quiz || 'unstlms_quiz' !== $quiz->post_type ) {
             return null;
         }
 
@@ -237,7 +237,7 @@ class Unstoppable_LMS_Cache {
      */
     private static function build_course_structure( int $course_id ): ?array {
         $course = get_post( $course_id );
-        if ( ! $course || 'lms_course' !== $course->post_type ) {
+        if ( ! $course || 'unstlms_course' !== $course->post_type ) {
             return null;
         }
 
@@ -265,7 +265,8 @@ class Unstoppable_LMS_Cache {
             $lesson_ids = $section['lessons'] ?? array();
             foreach ( $lesson_ids as $lesson_order => $lesson_id ) {
                 $lesson = get_post( $lesson_id );
-                if ( ! $lesson || 'lms_lesson' !== $lesson->post_type ) {
+                // Only include published lessons (or all for admins via separate param).
+                if ( ! $lesson || 'unstlms_lesson' !== $lesson->post_type || 'publish' !== $lesson->post_status ) {
                     continue;
                 }
 
@@ -285,7 +286,8 @@ class Unstoppable_LMS_Cache {
                 if ( is_array( $topic_ids ) ) {
                     foreach ( $topic_ids as $topic_id ) {
                         $topic = get_post( $topic_id );
-                        if ( ! $topic || 'lms_topic' !== $topic->post_type ) {
+                        // Only include published topics.
+                        if ( ! $topic || 'unstlms_topic' !== $topic->post_type || 'publish' !== $topic->post_status ) {
                             continue;
                         }
 
@@ -304,7 +306,8 @@ class Unstoppable_LMS_Cache {
                 $quiz_id = get_post_meta( $lesson_id, '_lms_quiz', true );
                 if ( $quiz_id ) {
                     $quiz = get_post( $quiz_id );
-                    if ( $quiz && 'lms_quiz' === $quiz->post_type ) {
+                    // Only include published quizzes.
+                    if ( $quiz && 'unstlms_quiz' === $quiz->post_type && 'publish' === $quiz->post_status ) {
                         $lesson_structure['quiz'] = array(
                             'id'       => $quiz_id,
                             'title'    => $quiz->post_title,
