@@ -111,9 +111,6 @@ class Unstoppable_LMS_Admin_Notices {
         // Welcome/Setup notice (shows once after activation).
         $this->maybe_show_welcome_notice();
 
-        // License activation reminder (Pro only - skipped in free version).
-        $this->maybe_show_license_notice();
-
         // Important announcements.
         $this->maybe_show_announcement_notice();
     }
@@ -152,57 +149,6 @@ class Unstoppable_LMS_Admin_Notices {
                 <?php esc_html_e( 'Thanks for installing! Get started by creating your first course.', 'unstoppable-lms' ); ?>
                 <a href="<?php echo esc_url( admin_url( 'admin.php?page=unstoppable-lms-courses' ) ); ?>" class="button button-primary" style="margin-left: 10px;">
                     <?php esc_html_e( 'Create Course', 'unstoppable-lms' ); ?>
-                </a>
-            </p>
-        </div>
-        <?php
-    }
-
-    /**
-     * License activation reminder.
-     */
-    private function maybe_show_license_notice() {
-        // License notice is Pro-only - skip in free version.
-        if ( ! defined( 'UNSTOPPABLE_LMS_PRO' ) || ! UNSTOPPABLE_LMS_PRO ) {
-            return;
-        }
-        if ( ! class_exists( 'Unstoppable_LMS_License' ) ) {
-            return;
-        }
-
-        // Check if license is already active.
-        $license = Unstoppable_LMS_License::get_instance();
-        if ( $license->is_active() ) {
-            return;
-        }
-
-        // Check if dismissed recently (re-show after 7 days).
-        $dismissed_date = get_option( $this->prefix . '_license_notice_dismissed_date' );
-        if ( $dismissed_date && time() < ( $dismissed_date + ( 7 * DAY_IN_SECONDS ) ) ) {
-            return;
-        }
-
-        // Only show to admins.
-        if ( ! current_user_can( 'manage_options' ) ) {
-            return;
-        }
-
-        // Only show on LMS pages.
-        $screen = get_current_screen();
-        if ( ! $screen || strpos( $screen->id, 'unstoppable-lms' ) === false ) {
-            return;
-        }
-
-        ?>
-        <div class="notice notice-warning is-dismissible unstoppable-lms-notice" data-notice="license">
-            <p>
-                <strong><?php echo esc_html( $this->plugin_name ); ?></strong> —
-                <?php esc_html_e( 'Please activate your license to receive updates and support.', 'unstoppable-lms' ); ?>
-                <a href="<?php echo esc_url( admin_url( 'admin.php?page=unstoppable-lms-settings&tab=license' ) ); ?>" class="button button-primary" style="margin-left: 10px;">
-                    <?php esc_html_e( 'Activate License', 'unstoppable-lms' ); ?>
-                </a>
-                <a href="<?php echo esc_url( $this->dashboard_url ); ?>" target="_blank" class="button" style="margin-left: 5px;">
-                    <?php esc_html_e( 'Get License Key', 'unstoppable-lms' ); ?>
                 </a>
             </p>
         </div>
