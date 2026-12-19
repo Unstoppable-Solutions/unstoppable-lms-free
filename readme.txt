@@ -3,7 +3,7 @@ Contributors: paramedic192
 Tags: lms, learning management system, courses, elearning, education
 Requires at least: 6.1
 Tested up to: 7.2
-Stable tag: 1.8.0
+Stable tag: 1.8.1
 Requires PHP: 7.4
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -103,6 +103,9 @@ Yes. All data stays on your server. We don't send student data anywhere. The onl
 6. Pro Classes - Reuse courses for multiple terms
 
 == Changelog ==
+
+= 1.8.1 =
+* Fixed: Removed license activation notice from free version (WP.org compliance)
 
 = 1.8.0 =
 * Changed: Post types renamed from `lms_*` to `unstlms_*` for WordPress.org compliance (automatic migration included)
